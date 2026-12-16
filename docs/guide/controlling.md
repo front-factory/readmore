@@ -109,7 +109,8 @@ instance.el.textContent = newText;
 instance.refresh();
 ```
 
-`refresh()` does nothing while the text is expanded, during a toggle transition, or once the instance is destroyed.
+While the text is expanded or a toggle transition runs, `refresh()` still re-evaluates the sizes but leaves the button
+alone. Once the instance is destroyed, it does nothing.
 
 It also re-evaluates `lines` and `height` when they are [functions](/guide/modes#function-values), which are not
 re-run on resize: call `refresh()` from your own breakpoint listener.

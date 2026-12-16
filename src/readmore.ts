@@ -450,8 +450,9 @@ export class ReadMore {
     /**
      * Checks again whether the content overflows, mounting or unmounting the
      * button. Resizes of the element are already tracked; call it after
-     * changing the content in a way that keeps the element's size. Does nothing
-     * while expanded, during a toggle transition, or once destroyed.
+     * changing the content in a way that keeps the element's size. While
+     * expanded or during a toggle transition, it re-evaluates `lines` and
+     * `height` but leaves the button alone; once destroyed, it does nothing.
      */
     refresh(): void {
         if (!this.#destroyed) {

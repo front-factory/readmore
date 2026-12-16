@@ -105,8 +105,8 @@ Whether the text is currently expanded.
 <Api name="toggle()" kind="method" signature="toggle(force?: boolean): void">
 
 Expands or collapses the text: it first calls `onBeforeToggle` and dispatches the cancelable
-[`readmore:beforetoggle`](#readmore-beforetoggle) event (either can cancel), then updates the button's label and
-`aria-expanded`, swaps the state classes, calls `onToggle`, then dispatches the [`readmore:toggle`](#readmore-toggle)
+[`readmore:beforetoggle`](#readmore-beforetoggle) event (either can cancel), then swaps the state classes, updates
+the button's label and `aria-expanded`, calls `onToggle`, then dispatches the [`readmore:toggle`](#readmore-toggle)
 event. If `onToggle` throws, the event is still dispatched and the error is then re-thrown.
 
 | Parameter | Type      | Description                                                                          |
@@ -128,7 +128,8 @@ instance.toggle(false); // collapse
 Checks again whether the content overflows, and mounts or removes the button accordingly. Resizes are already tracked:
 call it after a change that keeps the element's size. It also re-evaluates `lines` and `height` when they are functions.
 
-It does nothing while the text is expanded, during a toggle transition, or once the instance is destroyed.
+While the text is expanded or a toggle transition runs, it still re-evaluates `lines` and `height` but leaves the
+button alone. Once the instance is destroyed, it does nothing.
 
 </Api>
 
