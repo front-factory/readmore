@@ -267,7 +267,7 @@ export default defineConfig({
             }
         },
         footer: {
-            message: 'Released under the MIT License.',
+            message: 'Developed with love.',
             copyright: `Copyright © ${years} <a href="https://frontfactory.dev">Front Factory</a>.`
         }
     }
