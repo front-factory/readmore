@@ -23,7 +23,7 @@ import '@frontfactory/readmore/style.css';
 export function Excerpt({ children }: { children: string }) {
     const ref = useRef<HTMLParagraphElement>(null);
 
-    const instance = useRef<ReadMore>();
+    const instance = useRef<ReadMore | null>(null);
 
     useEffect(() => {
         instance.current = new ReadMore(ref.current!, {
@@ -46,17 +46,19 @@ export function Excerpt({ children }: { children: string }) {
 
 ```vue
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch, nextTick } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';
 import { ReadMore } from '@frontfactory/readmore';
 import '@frontfactory/readmore/style.css';
 
 const props = defineProps<{ text: string }>();
 
-const el = ref<HTMLElement | null>(null);
+const el = useTemplateRef<HTMLParagraphElement>('el');
 let instance: ReadMore | undefined;
 
 onMounted(() => {
-    instance = new ReadMore(el.value!, { lines: 3 });
+    instance = new ReadMore(el.value!, {
+        lines: 3
+    });
 });
 
 // A new text of the same height goes unnoticed by the resize observer.
@@ -86,20 +88,29 @@ Better, use the `buttonContainer` option: the button is appended to an element y
 being inserted next to the text. Keep calling `destroy()` on unmount.
 
 ```tsx
-useEffect(() => {
-    const instance = new ReadMore(textRef.current!, {
-        buttonContainer: buttonRef.current!
-    });
+import { useEffect, useRef } from 'react';
+import { ReadMore } from '@frontfactory/readmore';
+import '@frontfactory/readmore/style.css';
 
-    return () => instance.destroy();
-}, []);
+export function Excerpt({ children }: { children: string }) {
+    const textRef = useRef<HTMLParagraphElement>(null);
+    const buttonRef = useRef<HTMLDivElement>(null);
 
-return (
-    <>
-        <p ref={textRef}>{children}</p>
-        <div ref={buttonRef} />
-    </>
-);
+    useEffect(() => {
+        const instance = new ReadMore(textRef.current!, {
+            buttonContainer: buttonRef.current!
+        });
+
+        return () => instance.destroy();
+    }, []);
+
+    return (
+        <>
+            <p ref={textRef}>{children}</p>
+            <div ref={buttonRef} />
+        </>
+    );
+}
 ```
 
 ## Server rendering
