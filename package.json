@@ -1,7 +1,7 @@
 {
     "name": "@frontfactory/readmore",
     "version": "1.7.0",
-    "description": "Zero-dependency plugin to truncate text to N lines or a fixed height, with an ellipsis and an accessible read more / read less toggle.",
+    "description": "Zero-dependency plugin to clamp text to N lines or a fixed height, with an ellipsis and an accessible read more / read less toggle.",
     "type": "module",
     "scripts": {
         "dev": "vite",

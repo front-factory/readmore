@@ -26,7 +26,7 @@ for any `*Class` option (`buttonClass`, `expandedClass`, `openingClass`, `closin
 | `lessText`         | `string`                                                     | `'Read less'`    | Label of the button when the text is expanded.                                                                 |
 | `moreLabel`        | `string`                                                     | —                | `aria-label` of the button when collapsed. Should contain `moreText`.                                          |
 | `lessLabel`        | `string`                                                     | —                | `aria-label` of the button when expanded. Should contain `lessText`.                                           |
-| `buttonClass`      | `string`                                                     | `'readmore-btn'` | Class applied to the toggle button.                                                                            |
+| `buttonClass`      | `string`                                                     | `'readmore-btn'` | Class applied to the button.                                                                                   |
 | `buttonContainer`  | `HTMLElement`                                                | —                | Element the button is appended to, instead of being inserted after the text.                                   |
 | `expandedClass`    | `string`                                                     | `'is-expanded'`  | Class applied to the target element while expanded.                                                            |
 | `openingClass`     | `string`                                                     | `'is-opening'`   | Transient class applied while expanding, removed after transition.                                             |
@@ -42,7 +42,7 @@ options are used.
 
 <Api name="new ReadMore()" kind="constructor" signature="new ReadMore(element: HTMLElement, options?: ReadMoreOptions)">
 
-Clamps `element` and, if the text overflows, mounts the toggle button right after it (or appends it to `buttonContainer`).
+Clamps `element` and, if the text overflows, mounts the button right after it (or appends it to `buttonContainer`).
 
 ```ts
 const instance = new ReadMore(document.querySelector<HTMLElement>('#bio')!, {
@@ -168,7 +168,7 @@ If `onBeforeToggle` throws, the error propagates and the toggle does not happen.
 <Api name="readmore:toggle" kind="event" signature="CustomEvent<ReadMoreToggleDetail>">
 
 Dispatched on the element after each toggle, right after `onToggle`. It **bubbles**, so a listener on `document` catches
-every clamped element. If `onToggle` throws, the event is still dispatched and the error is then re-thrown to the caller.
+every clamped element.
 
 | `detail` field | Type       | Description                                    |
 |----------------|------------|------------------------------------------------|
@@ -206,7 +206,7 @@ the first element it cannot initialize. It never throws the `Error`, since it re
 | `RangeError` | `lines` is not an integer `>= 1`, `height` is not a finite number `> 0`, or `threshold` is not a finite number `>= 0`. |
 | `RangeError` | `expandedClass`, `openingClass` or `closingClass` is not a string or contains whitespace. The message is `ReadMore: <option> must be a string without whitespace.` |
 
-`lines`, `height` and `threshold` also accept numeric strings such as `'3'` (e.g. read from a `data-*` attribute); blank or non-numeric strings throw a `RangeError`.
+In plain JavaScript, `lines`, `height` and `threshold` also accept numeric strings such as `'3'`, as read from a
+`data-*` attribute; blank or non-numeric strings throw a `RangeError`. The TypeScript types only allow numbers.
 
-`lines` and `height` can also be a function, called with the element, whose returned value is validated the same way. It
-runs at construction and on each `refresh()`, not on every resize.
+A [function value](/guide/modes#function-values) of `lines` or `height` is validated the same way.

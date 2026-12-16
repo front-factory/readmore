@@ -23,11 +23,11 @@ hero:
       link: https://github.com/front-factory/readmore
 features:
   - title: Zero dependencies
-    details: Nothing to install besides the plugin itself, with TypeScript types included.
+    details: Nothing to install besides Readmore itself, with TypeScript types included.
   - title: CSS-driven clamping
     details: Uses <code>-webkit-line-clamp</code> or <code>max-height</code>, so the browser does the layout work.
   - title: Only when needed
-    details: The toggle button is created only when the text actually overflows, and removed if it stops overflowing.
+    details: The button is created only when the text actually overflows, and removed if it stops overflowing.
   - title: Accessible by default
-    details: <code>aria-expanded</code> and <code>aria-controls</code> are set on the toggle button and kept in sync.
+    details: <code>aria-expanded</code> and <code>aria-controls</code> are set on the button and kept in sync.
 ---

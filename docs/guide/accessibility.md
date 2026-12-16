@@ -1,5 +1,5 @@
 ---
-description: What Readmore sets on its toggle button for assistive technology, how to name several buttons distinctly, and how to translate the labels.
+description: What Readmore sets on its button for assistive technology, how to name several buttons distinctly, and how to translate the labels.
 ---
 
 # Accessibility
@@ -7,7 +7,7 @@ description: What Readmore sets on its toggle button for assistive technology, h
 The toggle is a real `<button type="button">`, so it is focusable and operable with the keyboard, `Enter` and `Space`,
 without any script for it. Readmore adds what a button alone does not tell.
 
-## What the plugin sets
+## What Readmore sets
 
 | Attribute       | Value                                        | Kept in sync                     |
 |-----------------|----------------------------------------------|----------------------------------|
@@ -57,7 +57,7 @@ Also set the `lang` attribute on the page or on the element, so the labels are r
 
 ## Focus inside the hidden part
 
-If keyboard focus lands on an element in the clamped, hidden part of the text (a link, for example), the plugin expands
+If keyboard focus lands on an element in the clamped, hidden part of the text (a link, for example), Readmore expands
 the text so the focused element is visible. It fires the usual `readmore:toggle` event.
 
 This does not work in lines mode on Safari/WebKit, where `-webkit-line-clamp` keeps hidden inline elements in the visible
@@ -72,4 +72,4 @@ area. For focusable content in clamped text, use height mode.
 - **Motion.** If you [animate](/guide/animation) the expansion, turn the transition off under
   `prefers-reduced-motion: reduce`.
 - **Contrast and focus ring.** The button has no style, so a visible focus indicator and enough contrast are yours to
-  provide. See [Styling](/guide/styling#the-button).
+  provide. See [Styling](/guide/styling#button).

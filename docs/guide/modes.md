@@ -25,8 +25,7 @@ ReadMore.init('.excerpt', {
 
 <ReadmoreDemo :options="{ lines: 2 }" />
 
-`lines` must be an integer of at least `1`; anything else throws a `RangeError`. Numeric strings such as `'3'` are accepted; blank or
-non-numeric strings throw a `RangeError`.
+`lines` must be an integer of at least `1`; anything else throws a `RangeError`.
 
 `lines` can also be a function, called with the element, to vary it per element; see
 [Function values](#function-values).
@@ -55,8 +54,7 @@ class to fade the bottom edge out:
 The fade is removed while the text is expanded. Its size defaults to `2em` and follows the `--readmore-fade-size` custom
 property; see [Styling](/guide/styling#fade).
 
-`height` must be a finite number greater than `0`; anything else throws a `RangeError`. Numeric strings such as `'80'` are accepted; blank or
-non-numeric strings throw a `RangeError`.
+`height` must be a finite number greater than `0`; anything else throws a `RangeError`.
 
 ## Function values
 
@@ -73,8 +71,7 @@ ReadMore.init('.excerpt', {
 ## Ignoring a small overflow
 
 By default the button appears as soon as more than 1px is hidden. Set `threshold` to the number of hidden pixels you
-tolerate: the button is only mounted when more than that is hidden. It must be a finite number of at least `0`, and
-numeric strings are accepted.
+tolerate: the button is only mounted when more than that is hidden. It must be a finite number of at least `0`.
 
 ```ts
 ReadMore.init('.excerpt', {

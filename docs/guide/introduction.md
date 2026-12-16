@@ -13,7 +13,7 @@ Resize your window: the button disappears when the text fits, and comes back whe
 
 ## What it does
 
-- **Clamps with CSS.** The script sets a custom property and a class; the stylesheet does the rest with
+- **Clamps with CSS.** Readmore sets a custom property and a class; the stylesheet does the rest with
   `-webkit-line-clamp` or `max-height`. The browser stays in charge of the layout.
 - **Adds the button only when needed.** A text that fits gets no button, and a button whose text stops overflowing is
   removed again.

@@ -99,7 +99,7 @@ export default defineConfig({
         nav: [
             {
                 text: 'Guide',
-                link: '/guide/',
+                link: '/guide/introduction',
                 activeMatch: '/guide/'
             },
             {

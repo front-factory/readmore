@@ -59,10 +59,12 @@ If `onToggle` throws, the `readmore:toggle` event is still dispatched and the er
 ## Cancelling a toggle
 
 To veto a toggle, return `false` from the `onBeforeToggle` option, or call `preventDefault()` on the cancelable
-`readmore:beforetoggle` event. Both receive the state about to be entered (`expanded`); the callback runs first, and the
-event is not dispatched if it returned `false`. A cancelled toggle changes nothing and fires neither `onToggle` nor
-`readmore:toggle`. If `onBeforeToggle` throws, the error propagates and the toggle does not happen. It only runs for
-toggles that would really happen (no-ops are skipped), including the automatic expansion on focus.
+`readmore:beforetoggle` event. Both receive the state about to be entered, `expanded`.
+
+- The callback runs first. If it returns `false`, the event is not dispatched.
+- A cancelled toggle changes nothing, and fires neither `onToggle` nor `readmore:toggle`.
+- If `onBeforeToggle` throws, the error propagates and the toggle does not happen.
+- Both only run for a toggle that would really happen, including the automatic expansion on focus. A no-op is skipped.
 
 ```ts
 document.addEventListener('readmore:beforetoggle', (event) => {
@@ -102,7 +104,7 @@ The clamp is also measured again once `document.fonts.ready` resolves, and on ev
 `loadingdone` event, so web fonts that finish loading at any time are handled.
 
 A change that keeps the element's size is invisible to it. Swap the text for another one of the same height and nothing
-tells the plugin. Call `refresh()` to check again:
+tells Readmore. Call `refresh()` to check again:
 
 ```ts
 instance.el.textContent = newText;
@@ -134,8 +136,9 @@ instance.destroy();
 ReadMore.init(instance.el, { lines: 5 });
 ```
 
-`destroy()` restores the element: it removes the button, the classes, the three custom properties (`--readmore-lines`, `--readmore-height` and `--readmore-full-height`), the listeners, and the
-`id` if the plugin generated it. An `id` you set yourself is never touched. Calling it again does nothing, and
+`destroy()` restores the element: it removes the button, the classes, the three custom properties
+(`--readmore-lines`, `--readmore-height` and `--readmore-full-height`), the listeners, and the `id` if Readmore
+generated it. An `id` you set yourself is never touched. Calling it again does nothing, and
 `toggle()` is a no-op afterwards.
 
 Creating an instance on an element that already has one throws an `Error`. Destroy the first one, or use `init()`, which

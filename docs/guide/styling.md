@@ -1,5 +1,5 @@
 ---
-description: The classes and custom properties Readmore uses, how to style the toggle button, and how to hook into the expanded state.
+description: The classes and custom properties Readmore uses, how to style the button, and how to hook into the expanded state.
 ---
 
 # Styling
@@ -14,7 +14,7 @@ The stylesheet does one job: it clamps. Everything else, the button included, is
 | `.readmore-clamp--height`                 | Added with it in height mode. Clamps with `max-height` instead.         |
 | `.readmore-fade.readmore-clamp--height`   | Opt-in fade on the cut edge, height mode only.                          |
 
-The script writes these custom properties on the element, and removes them when you call `destroy()`:
+Readmore writes these custom properties on the element, and removes them when you call `destroy()`:
 
 | Property                 | Set when                      | Value                                                       |
 |--------------------------|-------------------------------|-------------------------------------------------------------|
@@ -22,7 +22,7 @@ The script writes these custom properties on the element, and removes them when 
 | `--readmore-height`      | Height mode                   | The `height` option, in `px`                                |
 | `--readmore-full-height` | Height mode, on each expand   | The full content height, in `px`; see [Animation](/guide/animation) |
 
-## The button
+## Button
 
 The button is a `<button type="button">` inserted right after the clamped element (or appended to `buttonContainer` when set, see
 [Frameworks](/guide/frameworks#keep-the-button-s-parent-stable)), with the class from the
@@ -72,7 +72,7 @@ expanded:
 }
 ```
 
-## The element
+## Expanded state
 
 While the text is expanded, the element carries the class from `expandedClass` (`is-expanded` by default). Use it to
 style the open state, for instance to drop a background hint that only makes sense on a clamped block:
@@ -84,6 +84,17 @@ style the open state, for instance to drop a background hint that only makes sen
 ```
 
 The transient `is-opening` and `is-closing` classes are covered in [Animation](/guide/animation).
+
+## Fade
+
+The fade is a mask on the last part of the clamped element, `2em` tall by default. Change its size with
+`--readmore-fade-size`:
+
+```html
+<p class="excerpt readmore-fade" style="--readmore-fade-size: 3em">…</p>
+```
+
+It applies in height mode only. In lines mode the clamp already ends with an ellipsis.
 
 ## Renaming the classes
 
@@ -98,14 +109,3 @@ ReadMore.init('.excerpt', {
 
 Only the three state classes and the button class are configurable. `readmore-clamp`, `readmore-clamp--height` and
 `readmore-fade` are fixed, because the bundled stylesheet targets them.
-
-## Fade
-
-The fade is a mask on the last part of the clamped element, `2em` tall by default. Change its size with
-`--readmore-fade-size`:
-
-```html
-<p class="excerpt readmore-fade" style="--readmore-fade-size: 3em">…</p>
-```
-
-It applies in height mode only. In lines mode the clamp already ends with an ellipsis.

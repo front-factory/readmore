@@ -9,7 +9,7 @@ Lines mode cannot be animated: neither `display` nor `line-clamp` can transition
 
 <ReadmoreDemo animate :options="{ height: 80 }" />
 
-## The recipe
+## Recipe
 
 ```ts
 ReadMore.init('.excerpt', {
@@ -36,17 +36,20 @@ ReadMore.init('.excerpt', {
 
 Three details make it work:
 
-- **`overflow: hidden` is yours.** The plugin removes `readmore-clamp`, and the `overflow: hidden` that comes with it,
+- **`overflow: hidden` is yours.** Readmore removes `readmore-clamp`, and the `overflow: hidden` that comes with it,
   the moment the text expands. Without your own rule, the text would appear at once and only the box would animate.
 - **`max-height` on `.is-expanded` is the target.** A transition needs a value to reach, and `none` is not one.
-  In height mode, the plugin sets `--readmore-full-height` on the element when it expands: the full content height,
-  in `px`, measured just before the classes change. Using it as the target makes the transition run exactly over the
-  text's height. A fixed value still works, but it must be a little above the tallest text you expect: an oversized
-  one makes the expansion finish early and the collapse start late, since the box has nothing to move through between
-  the text's height and the target, and one too small would cut the text off.
+  `--readmore-full-height` is the full content height, in `px`, that Readmore measures and sets on each expand, so the
+  transition runs exactly over the text's height.
 - **Collapsing plays the same transition backwards**, from that target down to the `height` option.
 
-## The transient classes
+::: details Using a fixed target instead
+A fixed `max-height` also works, but it must be a little above the tallest text you expect. Too large, and the
+expansion finishes early while the collapse starts late: the box has nothing to move through between the text's height
+and the target. Too small, and the text is cut off.
+:::
+
+## Transient classes
 
 Two short-lived classes mark the movement itself, next to `is-expanded` which stays for the whole open state:
 
