@@ -28,7 +28,8 @@ difference of one pixel or less is ignored, so a text that fits, give or take a 
 If the text overflows, a `<button>` is inserted right after the element (or appended to `buttonContainer` when set), with `aria-controls` pointing to it, and an
 `id` is generated for the element when it has none.
 
-If the text does not overflow, nothing is added. If it stops overflowing later, the button is removed again.
+If the text does not overflow, nothing is added. If it stops overflowing later, the button is removed again. If the
+element is moved, or the button removed by someone else, the next check puts the button back right after the element.
 
 ## 4. Keep watching
 
@@ -41,7 +42,8 @@ once `document.fonts.ready` resolves, and again on each later `document.fonts` `
 change the text's size; instances created in the same tick share that wait.
 
 The check does not run while the text is expanded, since there is nothing to clamp, nor during a toggle transition,
-since the size is not final yet.
+since the size is not final yet. While expanded in height mode, it only updates `--readmore-full-height`. An element
+removed from the page without `destroy()` is no longer kept in memory by Readmore, and is watched again if it comes back.
 
 ## 5. Toggle
 
@@ -70,4 +72,6 @@ properties, and drops the generated `id`. The element is then ready to be initia
   between browsers. For rich content, prefer [height mode](/guide/modes#height).
 - **Lines mode cannot be animated.** Neither `display` nor `line-clamp` can transition. See
   [Animation](/guide/animation).
+- **Horizontal writing modes only.** The overflow is measured vertically, so with `writing-mode: vertical-rl` or
+  `vertical-lr` the button never appears.
 - **Same-size content changes are not detected.** Call [`refresh()`](/guide/controlling#when-the-content-changes).

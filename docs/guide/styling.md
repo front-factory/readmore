@@ -13,7 +13,7 @@ The stylesheet does one job: it clamps. Everything else, the button included, is
 | `.readmore-clamp`                         | Set while collapsed. Clamps to `--readmore-lines` lines.                |
 | `.readmore-clamp--height`                 | Added with it in height mode. Clamps with `max-height` instead.         |
 | `.readmore-fade.readmore-clamp--height`   | Opt-in fade on the cut edge, height mode only.                          |
-| `@media print`                            | Prints the whole text, without the fade and `.readmore-btn`.           |
+| `@media print`                            | Prints the whole text, without the fade and `.readmore-btn`.            |
 
 Readmore writes these custom properties on the element, and removes them when you call `destroy()`:
 
@@ -21,7 +21,7 @@ Readmore writes these custom properties on the element, and removes them when yo
 |--------------------------|-------------------------------|-------------------------------------------------------------|
 | `--readmore-lines`       | Lines mode                    | The `lines` option                                          |
 | `--readmore-height`      | Height mode                   | The `height` option, in `px`                                |
-| `--readmore-full-height` | Height mode, on each expand   | The full content height, in `px`; see [Animation](/guide/animation) |
+| `--readmore-full-height` | Height mode, while expanded   | The full content height, in `px`; see [Animation](/guide/animation) |
 
 ## Button
 
