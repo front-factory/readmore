@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.8.0](https://github.com/front-factory/readmore/compare/v1.7.0...v1.8.0) (2026-12-16)
+
+### Features
+
+* expose the mounted button with a button getter ([cd51cfd](https://github.com/front-factory/readmore/commit/cd51cfddbd22e6ef4867a04d3dfb45a5f50f17c5))
+
+### Bug Fixes
+
+* **a11y:** move focus to the button when a collapse hides it ([f523f0f](https://github.com/front-factory/readmore/commit/f523f0fde7df18b314584d8d7adf61253defa702))
+* accept elements from another window ([2d97a41](https://github.com/front-factory/readmore/commit/2d97a412c20a086f2a85886e67ed65bd8c741654))
+* **css:** print the whole text without the button ([a2f6eb0](https://github.com/front-factory/readmore/commit/a2f6eb00a0af2f3f22ebba462a8e93cd679ff402))
+* keep --readmore-full-height up to date while expanded ([bd99b23](https://github.com/front-factory/readmore/commit/bd99b238a857de5195750207a9270c12a48be3d5))
+* put the button back next to a moved element ([a2e1180](https://github.com/front-factory/readmore/commit/a2e11809cf1360a93d3dde30fddcb8c71e47aca6))
+* release instances whose element left the page without destroy() ([67e0e00](https://github.com/front-factory/readmore/commit/67e0e00765636f2449847bd8a58a679b7f7f6786))
+* support elements inside a shadow root ([e6d9d4a](https://github.com/front-factory/readmore/commit/e6d9d4a3269b5fd5233a0bf74746b25e16206c53))
+
 ## [1.7.0](https://github.com/front-factory/readmore/compare/v1.6.0...v1.7.0) (2026-11-14)
 
 ### Features
