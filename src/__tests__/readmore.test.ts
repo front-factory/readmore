@@ -1316,6 +1316,46 @@ describe('ReadMore - button mounting based on overflow', () => {
         expect(observed.has(a) && observed.has(b)).toBe(true);
     });
 
+    it('puts the button back next to an element moved in the page', () => {
+        const el = makeEl(true);
+        const rm = new ReadMore(el);
+        const button = el.nextElementSibling;
+        const list = document.createElement('div');
+
+        document.body.appendChild(list);
+        list.appendChild(el);
+        rm.refresh();
+
+        expect(el.nextElementSibling).toBe(button);
+    });
+
+    it('puts back a button removed by someone else', () => {
+        const el = makeEl(true);
+        const rm = new ReadMore(el);
+        const button = el.nextElementSibling!;
+
+        button.remove();
+        triggerResize();
+
+        expect(el.nextElementSibling).toBe(button);
+        expect(rm.expanded).toBe(false);
+    });
+
+    it('leaves a button in buttonContainer where it is', () => {
+        const el = makeEl(true);
+        const container = document.createElement('div');
+
+        document.body.appendChild(container);
+        new ReadMore(el, {
+            buttonContainer: container
+        });
+
+        triggerResize();
+
+        expect(container.firstElementChild?.tagName).toBe('BUTTON');
+        expect(el.nextElementSibling).toBe(container);
+    });
+
     it('ignores a resize entry for an element that is no longer bound', () => {
         const el = makeEl(true);
         const stale = makeEl(true);

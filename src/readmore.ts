@@ -456,7 +456,8 @@ export class ReadMore {
     /**
      * Checks again whether the content overflows, mounting or unmounting the
      * button. Resizes of the element are already tracked; call it after
-     * changing the content in a way that keeps the element's size. While
+     * changing the content in a way that keeps the element's size, or after
+     * moving the element, to bring the button back next to it. While
      * expanded or during a toggle transition, it re-evaluates `lines` and
      * `height` but leaves the button alone; once destroyed, it does nothing.
      */
@@ -660,6 +661,11 @@ export class ReadMore {
     #sync({ overflowing, scrollHeight }: Measure): void {
         if (this.#destroyed) {
             return;
+        }
+
+        // The element may have been moved, or the button removed, by a re-render: put it back next to the text.
+        if (this.#button && !this.options.buttonContainer && this.#button.previousElementSibling !== this.el) {
+            this.el.after(this.#button);
         }
 
         // The expanded text reflows when the element is resized: keep the animation target in step.

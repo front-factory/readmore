@@ -79,8 +79,10 @@ size changing, call [`refresh()`](/guide/controlling#when-the-content-changes) o
 
 ## Keep the button's parent stable
 
-By default, the button is inserted right after the clamped element, into whatever contains it. A framework that re-orders or
-re-creates the siblings of that element can drop the button, or leave a second one behind.
+By default, the button is inserted right after the clamped element, into whatever contains it. If the element is moved,
+or the button removed, Readmore puts the button back next to the element on the next resize or
+[`refresh()`](/guide/controlling#when-the-content-changes). A framework that re-creates the siblings of that element can
+still leave a second one behind.
 
 Give the clamped element a parent that renders nothing else dynamic, and the problem does not arise.
 
