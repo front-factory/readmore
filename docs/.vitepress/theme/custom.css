@@ -12,7 +12,8 @@
  * contrast on every surface.
  */
 
-:root {
+/* Light only: the dark scheme keeps the theme's own neutrals. */
+:root:not(.dark) {
     --ff-color-paper: #f5f5f5;
     --ff-color-surface: #fcfcfc;
     --ff-color-surface-alt: #ededed;
@@ -22,7 +23,9 @@
     --ff-color-ink-faint: #5e5e5e;
     --ff-color-rule: #e0e0e0;
     --ff-color-rule-strong: #cbcbcb;
+}
 
+:root {
     --ff-color-accent: #2745cf;
     --ff-color-accent-hover: #1b34a8;
     --ff-color-accent-contrast: #fff;
