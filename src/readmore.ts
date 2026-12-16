@@ -167,6 +167,12 @@ const CLAMP_HEIGHT_CLASS = 'readmore-clamp--height';
 const instances = new WeakMap<HTMLElement, ReadMore>();
 let idCounter = 0;
 
+/** What a resync reads from the layout, before any instance writes to the DOM. */
+interface Measure {
+    overflowing: boolean;
+    scrollHeight: number;
+}
+
 const DEFAULTS: ResolvedOptions = {
     lines: 3,
     threshold: 0,
@@ -460,7 +466,7 @@ export class ReadMore {
             this.#applySizes();
         }
 
-        this.#sync(this.#isOverflowing());
+        this.#sync(this.#measure());
     }
 
     // Evaluates function values of `lines` / `height` (on the element), then validates like literals.
@@ -553,7 +559,7 @@ export class ReadMore {
     };
 
     static #syncAll(list: (ReadMore | undefined)[]): void {
-        const measured = new Map<ReadMore, boolean>();
+        const measured = new Map<ReadMore, Measure>();
 
         for (const instance of list) {
             if (instance) {
@@ -565,11 +571,11 @@ export class ReadMore {
                     instance.#untrack();
                 }
 
-                measured.set(instance, instance.#isOverflowing());
+                measured.set(instance, instance.#measure());
             }
         }
 
-        measured.forEach((overflowing, instance) => instance.#sync(overflowing));
+        measured.forEach((measure, instance) => instance.#sync(measure));
     }
 
     #init(): void {
@@ -642,14 +648,28 @@ export class ReadMore {
         }
     }
 
-    #isOverflowing(): boolean {
-        return this.el.scrollHeight - this.el.clientHeight > Math.max(1, this.options.threshold);
+    #measure(): Measure {
+        const { scrollHeight } = this.el;
+
+        return {
+            overflowing: scrollHeight - this.el.clientHeight > Math.max(1, this.options.threshold),
+            scrollHeight
+        };
     }
 
-    #sync(overflowing: boolean): void {
+    #sync({ overflowing, scrollHeight }: Measure): void {
+        if (this.#destroyed) {
+            return;
+        }
+
+        // The expanded text reflows when the element is resized: keep the animation target in step.
+        if (this.#expanded && this.options.height != null) {
+            this.el.style.setProperty('--readmore-full-height', `${ scrollHeight }px`);
+        }
+
         // While a toggle transition runs, the element's size is not final: measuring
         // it mid-collapse would remove the button. The timer refreshes once it ends.
-        if (this.#expanded || this.#transientTimer !== null || this.#destroyed) {
+        if (this.#expanded || this.#transientTimer !== null) {
             return;
         }
 

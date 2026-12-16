@@ -39,8 +39,8 @@ Three details make it work:
 - **`overflow: hidden` is yours.** Readmore removes `readmore-clamp`, and the `overflow: hidden` that comes with it,
   the moment the text expands. Without your own rule, the text would appear at once and only the box would animate.
 - **`max-height` on `.is-expanded` is the target.** A transition needs a value to reach, and `none` is not one.
-  `--readmore-full-height` is the full content height, in `px`, that Readmore measures and sets on each expand, so the
-  transition runs exactly over the text's height.
+  `--readmore-full-height` is the full content height, in `px`, that Readmore measures on each expand and keeps up
+  to date while the text stays expanded, so the transition runs exactly over the text's height.
 - **Collapsing plays the same transition backwards**, from that target down to the `height` option.
 
 ::: details Using a fixed target instead

@@ -1942,6 +1942,32 @@ describe('ReadMore - --readmore-full-height', () => {
         expect(el.style.getPropertyValue('--readmore-full-height')).toBe('200px');
     });
 
+    it('follows the content height when the expanded element is resized', () => {
+        const el = makeEl(true);
+        const rm = new ReadMore(el, {
+            height: 50
+        });
+
+        rm.toggle();
+
+        // Narrower element: the text wraps onto more lines.
+        Object.defineProperty(el, 'scrollHeight', {
+            configurable: true,
+            get: () => 320
+        });
+
+        triggerResize();
+        expect(el.style.getPropertyValue('--readmore-full-height')).toBe('320px');
+
+        Object.defineProperty(el, 'scrollHeight', {
+            configurable: true,
+            get: () => 280
+        });
+
+        rm.refresh();
+        expect(el.style.getPropertyValue('--readmore-full-height')).toBe('280px');
+    });
+
     it('is not set in lines mode', () => {
         const el = makeEl(true);
 
