@@ -194,6 +194,20 @@ function toMs(list: string): number[] {
 }
 
 /**
+ * `instanceof HTMLElement`, also true for an element of another window (an
+ * iframe), which is an instance of that window's `HTMLElement`.
+ */
+function isHTMLElement(value: unknown): value is HTMLElement {
+    if (typeof HTMLElement !== 'undefined' && value instanceof HTMLElement) {
+        return true;
+    }
+
+    const view = (value as Node | null | undefined)?.ownerDocument?.defaultView;
+
+    return !!view && value instanceof view.HTMLElement;
+}
+
+/**
  * Clamps an element to a number of lines (or a fixed height) and mounts a
  * `Read more` / `Read less` button right after it, but only while the content
  * actually overflows. Focus landing on an element in the hidden part expands
@@ -238,9 +252,10 @@ export class ReadMore {
     #height: number | undefined;
 
     #onFocusIn = (e: FocusEvent): void => {
-        const { target } = e;
+        const target = e.target as Element | null;
 
-        if (this.#expanded || !this.#button || target === this.el || !(target instanceof Element)) {
+        // nodeType rather than instanceof, which fails for an element of another window.
+        if (this.#expanded || !this.#button || target === this.el || target?.nodeType !== Node.ELEMENT_NODE) {
             return;
         }
 
@@ -272,7 +287,7 @@ export class ReadMore {
      * @throws TypeError - if `buttonContainer` is set but is not an `HTMLElement`.
      */
     constructor(element: HTMLElement, options: ReadMoreOptions = {}) {
-        if (typeof HTMLElement === 'undefined' || !(element instanceof HTMLElement)) {
+        if (!isHTMLElement(element)) {
             throw new TypeError('ReadMore: an HTMLElement is required.');
         }
 
@@ -303,7 +318,7 @@ export class ReadMore {
 
         const { threshold, buttonContainer } = this.options;
 
-        if (buttonContainer != null && !(buttonContainer instanceof HTMLElement)) {
+        if (buttonContainer != null && !isHTMLElement(buttonContainer)) {
             throw new TypeError('ReadMore: buttonContainer must be an HTMLElement.');
         }
 
@@ -354,7 +369,7 @@ export class ReadMore {
         const nodes =
             typeof target === 'string'
                 ? (root ?? document).querySelectorAll<HTMLElement>(target)
-                : target instanceof HTMLElement ? [
+                : isHTMLElement(target) ? [
                     target
                 ] : target;
 
@@ -739,7 +754,7 @@ export class ReadMore {
         if (!this.el.id) {
             // aria-controls resolves the id in the element's own tree: the document, or a shadow root.
             const root = this.el.getRootNode();
-            const scope = 'getElementById' in root ? root as Document | ShadowRoot : document;
+            const scope = 'getElementById' in root ? root as Document | ShadowRoot : this.el.ownerDocument;
             let id: string;
 
             // Skip ids already used in the page (server-rendered markup, another copy of the plugin…).
@@ -751,7 +766,8 @@ export class ReadMore {
             this.#generatedId = true;
         }
 
-        const btn = document.createElement('button');
+        // The element's own document: it differs from `document` for an element of an iframe.
+        const btn = this.el.ownerDocument.createElement('button');
 
         btn.type = 'button';
         btn.className = this.options.buttonClass;

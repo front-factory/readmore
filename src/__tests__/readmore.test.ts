@@ -1472,6 +1472,59 @@ describe('ReadMore.init - batched measuring', () => {
     });
 });
 
+describe('ReadMore - elements from another window', () => {
+    function frameEl(): HTMLElement {
+        const frame = document.createElement('iframe');
+
+        document.body.appendChild(frame);
+
+        const doc = frame.contentDocument!;
+        const el = doc.createElement('div');
+
+        doc.body.appendChild(el);
+        setOverflow(el, true);
+
+        return el;
+    }
+
+    it('accepts an element from an iframe and builds the button in its document', () => {
+        const el = frameEl();
+
+        expect(el instanceof HTMLElement).toBe(false);
+
+        const rm = new ReadMore(el);
+        const btn = el.nextElementSibling;
+
+        expect(btn?.tagName).toBe('BUTTON');
+        expect(btn?.ownerDocument).toBe(el.ownerDocument);
+        rm.destroy();
+    });
+
+    it('init() accepts a single element from an iframe', () => {
+        const el = frameEl();
+        const [
+            rm
+        ] = ReadMore.init(el);
+
+        expect(rm?.el).toBe(el);
+        rm?.destroy();
+    });
+
+    it('accepts a buttonContainer from an iframe', () => {
+        const el = frameEl();
+        const container = el.ownerDocument.createElement('div');
+
+        el.ownerDocument.body.appendChild(container);
+
+        const rm = new ReadMore(el, {
+            buttonContainer: container
+        });
+
+        expect(container.firstElementChild?.tagName).toBe('BUTTON');
+        rm.destroy();
+    });
+});
+
 describe('ReadMore - shadow DOM', () => {
     it('does not reuse an id already taken inside the shadow root', () => {
         const probe = new ReadMore(makeEl(true));

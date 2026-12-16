@@ -5,6 +5,7 @@ import {
 } from 'vitest';
 import { ReadMore } from '../readmore';
 import '../readmore.css';
+import css from '../readmore.css?inline';
 
 const LINE_HEIGHT = 20;
 const LONG_TEXT = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. '.repeat(8);
@@ -179,6 +180,32 @@ describe('ReadMore in a real browser', () => {
 
         rm.toggle();
         expect(el.clientHeight).toBe(2 * LINE_HEIGHT);
+    });
+
+    it('clamps an element of an iframe and follows its resizes', async () => {
+        const frame = document.createElement('iframe');
+
+        document.body.appendChild(frame);
+
+        const doc = frame.contentDocument!;
+        const style = doc.createElement('style');
+        const el = doc.createElement('p');
+
+        style.textContent = css;
+        doc.head.appendChild(style);
+        el.textContent = LONG_TEXT;
+        el.style.cssText = `width: 200px; margin: 0; font: 16px/${ LINE_HEIGHT }px monospace`;
+        doc.body.appendChild(el);
+
+        readMore(el, {
+            lines: 2
+        });
+
+        expect(el.clientHeight).toBe(2 * LINE_HEIGHT);
+        expect(el.nextElementSibling?.tagName).toBe('BUTTON');
+
+        el.style.width = '10000px';
+        await expect.poll(() => el.nextElementSibling).toBeNull();
     });
 
     it('mounts or removes the button when the element is resized', async () => {
