@@ -1,8 +1,10 @@
 ---
-description: Install @frontfactory/readmore, clamp your first paragraph and load the plugin from a CDN when you have no bundler.
+description: Install @frontfactory/readmore, clamp your first paragraph and load Readmore from a CDN when you have no bundler.
 ---
 
 # Getting started
+
+Install the package, clamp a first paragraph, then see how to load Readmore from a CDN when there is no bundler.
 
 ## Install
 
@@ -24,11 +26,6 @@ yarn add @frontfactory/readmore
 bun add @frontfactory/readmore
 ```
 
-:::
-
-::: info Browser support
-The published package is shipped as untranspiled ES2022 and runs in Chrome/Edge 85+, Firefox 90+ and Safari 15+.
-Building it from source requires Node.js `^22.22.2 || >=24.22`.
 :::
 
 ## Your first clamp
@@ -87,10 +84,24 @@ const instance = new ReadMore(document.querySelector<HTMLElement>('#bio')!, {
 
 ## From a CDN
 
-Without a bundler, load the stylesheet and the IIFE build, which exposes `FrontFactory.ReadMore`. An existing
-`FrontFactory` global is extended, not replaced. Pin the major version in production:
+Without a bundler, load the stylesheet, then the module build with `<script type="module">`. For a page that cannot
+use modules, the IIFE build exposes `FrontFactory.ReadMore` instead; an existing `FrontFactory` global is extended,
+not replaced. Pin the major version in production:
 
-```html
+::: code-group
+
+```html [Module]
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@frontfactory/readmore@1/dist/readmore.css">
+<script type="module">
+    import { ReadMore } from 'https://cdn.jsdelivr.net/npm/@frontfactory/readmore@1/dist/readmore.js';
+
+    ReadMore.init('.excerpt', {
+        lines: 3
+    });
+</script>
+```
+
+```html [Global script]
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@frontfactory/readmore@1/dist/readmore.css">
 <script src="https://cdn.jsdelivr.net/npm/@frontfactory/readmore@1/dist/readmore.iife.js"></script>
 <script>
@@ -99,6 +110,8 @@ Without a bundler, load the stylesheet and the IIFE build, which exposes `FrontF
     });
 </script>
 ```
+
+:::
 
 ## Next
 
