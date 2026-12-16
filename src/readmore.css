@@ -18,3 +18,23 @@
     -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--readmore-fade-size, 2em)), transparent);
     mask-image: linear-gradient(to bottom, #000 calc(100% - var(--readmore-fade-size, 2em)), transparent);
 }
+
+/* Paper has no button to press: print the whole text, without the button. */
+@media print {
+    .readmore-clamp,
+    .readmore-clamp--height {
+        max-height: none;
+        overflow: visible;
+        -webkit-line-clamp: none;
+        line-clamp: none;
+    }
+
+    .readmore-fade.readmore-clamp--height {
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+
+    .readmore-btn {
+        display: none;
+    }
+}

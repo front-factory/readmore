@@ -186,6 +186,42 @@ describe('ReadMore in a real browser', () => {
         expect(getComputedStyle(el).maskImage).toBe('none');
     });
 
+    describe('printing', () => {
+        // Media emulation is not available here: load the stylesheet again with its print rules
+        // applied to every medium. From the source text, as WebKit re-serializes
+        // `-webkit-line-clamp` as `line-clamp`, which it does not support.
+        function applyPrintRules(): void {
+            expect(css).toContain('@media print');
+            addStyle(css.replace('@media print', '@media all'));
+        }
+
+        it('prints the whole text in lines mode, without the button', () => {
+            const el = makeEl();
+
+            readMore(el, {
+                lines: 2
+            });
+            applyPrintRules();
+
+            expect(el.clientHeight).toBe(el.scrollHeight);
+            expect(el.clientHeight).toBeGreaterThan(2 * LINE_HEIGHT);
+            expect(getComputedStyle(el.nextElementSibling!).display).toBe('none');
+        });
+
+        it('prints the whole text in height mode, without the fade', () => {
+            const el = makeEl(LONG_TEXT, 'readmore-fade');
+
+            readMore(el, {
+                height: 50
+            });
+            applyPrintRules();
+
+            expect(el.clientHeight).toBeGreaterThan(50);
+            expect(el.clientHeight).toBe(el.scrollHeight);
+            expect(getComputedStyle(el).maskImage).toBe('none');
+        });
+    });
+
     it('does not fade in lines mode', () => {
         const el = makeEl(LONG_TEXT, 'readmore-fade');
 
