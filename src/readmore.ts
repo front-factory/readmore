@@ -390,6 +390,15 @@ export class ReadMore {
     }
 
     /**
+     * The button, while it is mounted: `null` when the text does not overflow,
+     * or once destroyed. It is replaced when it is mounted again, so read it
+     * when you need it rather than keeping it.
+     */
+    get button(): HTMLButtonElement | null {
+        return this.#button;
+    }
+
+    /**
      * Expands or collapses the text, updating the button label, the
      * `aria-expanded` attribute and the state classes, then calls
      * {@link ReadMoreOptions.onToggle} and dispatches a bubbling

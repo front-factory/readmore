@@ -201,6 +201,7 @@ describe('ReadMore in a real browser', () => {
             readMore(el, {
                 lines: 2
             });
+
             applyPrintRules();
 
             expect(el.clientHeight).toBe(el.scrollHeight);
@@ -214,6 +215,7 @@ describe('ReadMore in a real browser', () => {
             readMore(el, {
                 height: 50
             });
+
             applyPrintRules();
 
             expect(el.clientHeight).toBeGreaterThan(50);

@@ -187,6 +187,7 @@ instance.options;       // resolved options (read-only)
 instance.toggle();      // expand / collapse programmatically
 instance.toggle(true);  // force expand (false: force collapse); no-op if already in that state
 instance.expanded;      // boolean getter
+instance.button;        // the mounted button, or null
 instance.refresh();     // re-check the overflow after a content change
 instance.destroy();     // remove button, classes, listeners and generated id; toggle() is a no-op afterwards
 

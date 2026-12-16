@@ -1316,6 +1316,24 @@ describe('ReadMore - button mounting based on overflow', () => {
         expect(observed.has(a) && observed.has(b)).toBe(true);
     });
 
+    it('exposes the mounted button, or null', () => {
+        const el = makeEl(true);
+        const rm = new ReadMore(el);
+
+        expect(rm.button).toBe(el.nextElementSibling);
+
+        setOverflow(el, false);
+        rm.refresh();
+        expect(rm.button).toBeNull();
+
+        setOverflow(el, true);
+        rm.refresh();
+        expect(rm.button).toBe(el.nextElementSibling);
+
+        rm.destroy();
+        expect(rm.button).toBeNull();
+    });
+
     it('puts the button back next to an element moved in the page', () => {
         const el = makeEl(true);
         const rm = new ReadMore(el);

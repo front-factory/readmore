@@ -102,6 +102,13 @@ Whether the text is currently expanded.
 
 </Api>
 
+<Api name="button" kind="getter" signature="get button(): HTMLButtonElement | null">
+
+The button, while it is mounted: `null` when the text does not overflow, or once destroyed. A new button is created
+each time it is mounted again, so read it when you need it rather than keeping it.
+
+</Api>
+
 <Api name="toggle()" kind="method" signature="toggle(force?: boolean): void">
 
 Expands or collapses the text: it first calls `onBeforeToggle` and dispatches the cancelable
