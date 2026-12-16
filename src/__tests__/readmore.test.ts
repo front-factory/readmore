@@ -1472,6 +1472,30 @@ describe('ReadMore.init - batched measuring', () => {
     });
 });
 
+describe('ReadMore - shadow DOM', () => {
+    it('does not reuse an id already taken inside the shadow root', () => {
+        const probe = new ReadMore(makeEl(true));
+        const next = Number(probe.el.id.replace('readmore-', '')) + 1;
+        const host = document.createElement('div');
+        const root = host.attachShadow({
+            mode: 'open'
+        });
+        const taken = document.createElement('span');
+        const el = document.createElement('div');
+
+        taken.id = `readmore-${ next }`;
+        root.append(taken, el);
+        document.body.appendChild(host);
+        setOverflow(el, true);
+
+        const rm = new ReadMore(el);
+
+        expect(el.id).not.toBe(taken.id);
+        expect(el.nextElementSibling?.getAttribute('aria-controls')).toBe(el.id);
+        rm.destroy();
+    });
+});
+
 describe('ReadMore - focus on button removal', () => {
     function focusButton(el: HTMLElement): void {
         const btn = el.nextElementSibling as HTMLButtonElement;
@@ -1490,6 +1514,29 @@ describe('ReadMore - focus on button removal', () => {
         triggerResize();
         expect(el.nextElementSibling).toBeNull();
         expect(document.activeElement).toBe(el);
+    });
+
+    it('moves focus to the element inside a shadow root', () => {
+        const host = document.createElement('div');
+        const el = document.createElement('div');
+
+        document.body.appendChild(host);
+        host.attachShadow({
+            mode: 'open'
+        }).appendChild(el);
+
+        setOverflow(el, true);
+
+        const rm = new ReadMore(el);
+        const btn = el.nextElementSibling as HTMLButtonElement;
+
+        btn.focus();
+        expect(host.shadowRoot!.activeElement).toBe(btn);
+
+        setOverflow(el, false);
+        triggerResize();
+        expect(host.shadowRoot!.activeElement).toBe(el);
+        rm.destroy();
     });
 
     it('moves focus to the element when destroy() removes the focused button', () => {

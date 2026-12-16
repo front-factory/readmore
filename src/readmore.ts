@@ -737,12 +737,15 @@ export class ReadMore {
 
     #mountButton(): void {
         if (!this.el.id) {
+            // aria-controls resolves the id in the element's own tree: the document, or a shadow root.
+            const root = this.el.getRootNode();
+            const scope = 'getElementById' in root ? root as Document | ShadowRoot : document;
             let id: string;
 
             // Skip ids already used in the page (server-rendered markup, another copy of the plugin…).
             do {
                 id = `readmore-${++idCounter}`;
-            } while (document.getElementById(id));
+            } while (scope.getElementById(id));
 
             this.el.id = id;
             this.#generatedId = true;
@@ -791,7 +794,8 @@ export class ReadMore {
         this.#button.removeEventListener('click', this.#onClick);
 
         // Removing the focused button would drop focus to <body>: keep it on the element.
-        if (document.activeElement === this.#button) {
+        // Inside a shadow root, only the root knows the focused element (the document sees the host).
+        if ((this.#button.getRootNode() as Partial<DocumentOrShadowRoot>).activeElement === this.#button) {
             const { el } = this;
 
             if (!el.hasAttribute('tabindex')) {
