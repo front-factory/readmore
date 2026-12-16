@@ -1316,6 +1316,35 @@ describe('ReadMore - button mounting based on overflow', () => {
         expect(observed.has(a) && observed.has(b)).toBe(true);
     });
 
+    it('ignores a resize entry for an element that is no longer bound', () => {
+        const el = makeEl(true);
+        const stale = makeEl(true);
+
+        new ReadMore(el);
+
+        // An entry can still arrive for an element destroyed earlier in the same frame.
+        observed.add(stale);
+
+        try {
+            expect(() => triggerResize()).not.toThrow();
+            expect(stale.nextElementSibling).toBeNull();
+            expect(el.nextElementSibling).toBeInstanceOf(HTMLButtonElement);
+        } finally {
+            observed.delete(stale);
+        }
+    });
+
+    it('ignores a focusin whose target is not an element', () => {
+        const el = makeEl(true);
+        const rm = new ReadMore(el);
+
+        el.firstChild!.dispatchEvent(new FocusEvent('focusin', {
+            bubbles: true
+        }));
+
+        expect(rm.expanded).toBe(false);
+    });
+
     it('measures every resized element before mounting any button', () => {
         const log: string[] = [];
         const a = makeEl();
