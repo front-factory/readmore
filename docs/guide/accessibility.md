@@ -60,7 +60,10 @@ Also set the `lang` attribute on the page or on the element, so the labels are r
 If keyboard focus lands on an element in the clamped, hidden part of the text (a link, for example), Readmore expands
 the text so the focused element is visible. It fires the usual `readmore:toggle` event.
 
-This does not work in lines mode on Safari/WebKit, where `-webkit-line-clamp` keeps hidden inline elements in the visible
+The other way round, when a collapse hides the focused element (`toggle(false)` called from your code, or a button
+placed elsewhere with `buttonContainer`), Readmore moves focus to the button once the collapse ends.
+
+Neither works in lines mode on Safari/WebKit, where `-webkit-line-clamp` keeps hidden inline elements in the visible
 area. For focusable content in clamped text, use height mode.
 
 ## What it leaves to you

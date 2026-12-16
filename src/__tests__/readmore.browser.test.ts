@@ -110,6 +110,35 @@ describe('ReadMore in a real browser', () => {
             expect(rm.expanded).toBe(false);
         });
 
+        // Height mode, as above: WebKit reports line-clamped boxes inside the visible area.
+        it('moves focus to the button when a collapse by code hides the focused element', async () => {
+            const { el, hidden } = makeWithLinks();
+            const rm = readMore(el, {
+                height: 50
+            });
+
+            hidden.focus();
+            expect(rm.expanded).toBe(true);
+
+            rm.toggle(false);
+            await expect.poll(() => document.activeElement).toBe(el.nextElementSibling);
+            expect(el.scrollTop).toBe(0);
+        });
+
+        it('keeps focus on a visible element when collapsing by code', async () => {
+            const { el, visible } = makeWithLinks();
+            const rm = readMore(el, {
+                lines: 2
+            });
+
+            rm.toggle(true);
+            visible.focus();
+            rm.toggle(false);
+            await expect.poll(() => el.classList.contains('is-closing')).toBe(false);
+
+            expect(document.activeElement).toBe(visible);
+        });
+
         it('no longer expands after destroy()', () => {
             const { el, hidden } = makeWithLinks();
             const rm = readMore(el, {

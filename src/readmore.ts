@@ -259,8 +259,7 @@ export class ReadMore {
             return;
         }
 
-        // The browser may already have scrolled the hidden overflow to reveal the target: add it back.
-        if (target.getBoundingClientRect().bottom + this.el.scrollTop > this.el.getBoundingClientRect().bottom + 1) {
+        if (this.#isHidden(target)) {
             this.toggle(true);
         }
     };
@@ -722,6 +721,11 @@ export class ReadMore {
 
                 this.#transientTimer = null;
                 this.el.classList.remove(stateClass);
+
+                if (!this.#expanded) {
+                    this.#moveHiddenFocus();
+                }
+
                 this.refresh();
             };
 
@@ -733,6 +737,23 @@ export class ReadMore {
         }, this.#transitionTime());
 
         this.#transientTimer = timer;
+    }
+
+    /** Whether `target`, inside the element, lies in the clamped-away part. */
+    #isHidden(target: Element): boolean {
+        // The browser may already have scrolled the hidden overflow to reveal the target: add it back.
+        return target.getBoundingClientRect().bottom + this.el.scrollTop > this.el.getBoundingClientRect().bottom + 1;
+    }
+
+    // A collapse by code (or with the button placed elsewhere) can hide the focused
+    // element, leaving keyboard focus out of sight: move it to the button.
+    #moveHiddenFocus(): void {
+        const active = (this.el.getRootNode() as Partial<DocumentOrShadowRoot>).activeElement;
+
+        if (this.#button && active && active !== this.el && this.el.contains(active) && this.#isHidden(active)) {
+            this.el.scrollTop = 0;
+            this.#button.focus();
+        }
     }
 
     /** Longest `duration + delay` among the transitions declared on the element, in ms. */
