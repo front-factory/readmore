@@ -1587,6 +1587,49 @@ describe('ReadMore - focus on button removal', () => {
         expect(document.activeElement).toBe(el);
     });
 
+    it('moves focus to the button when a collapse hides the focused element', () => {
+        vi.useFakeTimers();
+
+        const el = makeEl(true);
+        const link = document.createElement('a');
+        const rect = (bottom: number) => (() => ({
+            bottom
+        }) as DOMRect);
+
+        link.href = '#';
+        el.appendChild(link);
+
+        const rm = new ReadMore(el);
+
+        rm.toggle(true);
+        link.focus();
+        el.getBoundingClientRect = rect(50);
+        link.getBoundingClientRect = rect(180);
+        rm.toggle(false);
+        vi.runAllTimers();
+
+        expect(document.activeElement).toBe(rm.button);
+    });
+
+    it('leaves focus on a visible element after a collapse', () => {
+        vi.useFakeTimers();
+
+        const el = makeEl(true);
+        const link = document.createElement('a');
+
+        link.href = '#';
+        el.appendChild(link);
+
+        const rm = new ReadMore(el);
+
+        rm.toggle(true);
+        link.focus();
+        rm.toggle(false);
+        vi.runAllTimers();
+
+        expect(document.activeElement).toBe(link);
+    });
+
     it('moves focus to the element inside a shadow root', () => {
         const host = document.createElement('div');
         const el = document.createElement('div');
