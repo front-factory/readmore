@@ -1769,6 +1769,32 @@ describe('ReadMore - web fonts, loadingdone', () => {
         expect(remove.mock.calls[0][1]).toBe(add.mock.calls[0][1]);
     });
 
+    it('releases an instance whose element left the page without destroy()', () => {
+        const remove = vi.spyOn(fonts, 'removeEventListener');
+        const el = makeEl(false);
+        const rm = new ReadMore(el);
+
+        el.remove();
+        triggerResize();
+
+        expect(remove).toHaveBeenCalledWith('loadingdone', expect.any(Function));
+        rm.destroy();
+    });
+
+    it('resyncs it again once its element is back in the page', () => {
+        const el = makeEl(false);
+        const rm = track(new ReadMore(el));
+
+        el.remove();
+        triggerResize();
+        document.body.appendChild(el);
+        triggerResize();
+
+        setOverflow(el, true);
+        fonts.dispatchEvent(new Event('loadingdone'));
+        expect(rm.el.nextElementSibling?.tagName).toBe('BUTTON');
+    });
+
     it('does not throw when document.fonts is missing', () => {
         delete (document as { fonts?: unknown }).fonts;
 

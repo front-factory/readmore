@@ -516,10 +516,7 @@ export class ReadMore {
         this.el.removeEventListener('focusin', this.#onFocusIn);
         ReadMore.#resizeObserver?.unobserve(this.el);
 
-        if (ReadMore.#live.delete(this) && ReadMore.#live.size === 0) {
-            ReadMore.#fonts?.removeEventListener?.('loadingdone', ReadMore.#onFontsLoaded);
-            ReadMore.#fonts = undefined;
-        }
+        this.#untrack();
 
         if (this.#transientTimer !== null) {
             clearTimeout(this.#transientTimer);
@@ -560,6 +557,14 @@ export class ReadMore {
 
         for (const instance of list) {
             if (instance) {
+                // An element removed from the page without destroy() must not be held
+                // by the live registry; it is tracked again once back in the page.
+                if (instance.el.isConnected) {
+                    instance.#track();
+                } else {
+                    instance.#untrack();
+                }
+
                 measured.set(instance, instance.#isOverflowing());
             }
         }
@@ -597,14 +602,7 @@ export class ReadMore {
             return;
         }
 
-        // Fonts loaded later (after `ready`) are caught by one shared listener.
-        if (ReadMore.#fonts !== document.fonts) {
-            ReadMore.#fonts?.removeEventListener?.('loadingdone', ReadMore.#onFontsLoaded);
-            ReadMore.#fonts = document.fonts;
-            ReadMore.#fonts.addEventListener?.('loadingdone', ReadMore.#onFontsLoaded);
-        }
-
-        ReadMore.#live.add(this);
+        this.#track();
 
         if (ReadMore.#fontQueue) {
             ReadMore.#fontQueue.push(this);
@@ -620,6 +618,28 @@ export class ReadMore {
             ReadMore.#fontQueue = null;
             ReadMore.#syncAll(queue.filter((instance) => !instance.#destroyed));
         });
+    }
+
+    // Fonts loaded later (after `ready`) are caught by one shared listener.
+    #track(): void {
+        if (typeof document === 'undefined' || !document.fonts) {
+            return;
+        }
+
+        if (ReadMore.#fonts !== document.fonts) {
+            ReadMore.#fonts?.removeEventListener?.('loadingdone', ReadMore.#onFontsLoaded);
+            ReadMore.#fonts = document.fonts;
+            ReadMore.#fonts.addEventListener?.('loadingdone', ReadMore.#onFontsLoaded);
+        }
+
+        ReadMore.#live.add(this);
+    }
+
+    #untrack(): void {
+        if (ReadMore.#live.delete(this) && ReadMore.#live.size === 0) {
+            ReadMore.#fonts?.removeEventListener?.('loadingdone', ReadMore.#onFontsLoaded);
+            ReadMore.#fonts = undefined;
+        }
     }
 
     #isOverflowing(): boolean {
