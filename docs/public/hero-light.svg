@@ -54,12 +54,12 @@
     <mask id="dotMask"><rect width="512" height="448" fill="url(#fadeG)"/></mask>
     <linearGradient id="rimG" gradientUnits="userSpaceOnUse" x1="74" y1="82" x2="438" y2="262">
       <stop offset="0" stop-color="#2745cf"/>
-      <stop offset="0.5" stop-color="#7c3aed"/>
-      <stop offset="1" stop-color="#06b6d4"/>
+      <stop offset="0.5" stop-color="#8b5cf6"/>
+      <stop offset="1" stop-color="#c084fc"/>
     </linearGradient>
     <linearGradient id="btnG" gradientUnits="userSpaceOnUse" x1="100" y1="0" x2="224" y2="0">
       <stop offset="0" stop-color="#2745cf"/>
-      <stop offset="1" stop-color="#7c3aed"/>
+      <stop offset="1" stop-color="#8b5cf6"/>
     </linearGradient>
     <linearGradient id="fadeLine" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
@@ -84,8 +84,8 @@
   <g mask="url(#bgMask)">
   <g filter="url(#blur)">
     <circle class="blob1" cx="170" cy="170" r="120" fill="#2745cf" fill-opacity="0.4"/>
-    <circle class="blob2" cx="370" cy="230" r="110" fill="#7c3aed" fill-opacity="0.4"/>
-    <circle class="blob3" cx="280" cy="350" r="95" fill="#06b6d4" fill-opacity="0.38"/>
+    <circle class="blob2" cx="370" cy="230" r="110" fill="#8b5cf6" fill-opacity="0.4"/>
+    <circle class="blob3" cx="280" cy="350" r="95" fill="#c084fc" fill-opacity="0.38"/>
   </g>
   <rect width="512" height="448" fill="url(#dots)" mask="url(#dotMask)"/>
   </g>

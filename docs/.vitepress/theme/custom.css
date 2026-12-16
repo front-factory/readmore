@@ -3,9 +3,9 @@
  *
  * Restyle only through these --ff-* custom properties; the theme itself is never edited here.
  *
- * The brand blue #2745cf comes from the logo. The theme no longer ships it as its default accent,
- * so it is declared here; it clears WCAG AA on every light surface (5.98:1 at worst, white on it
- * 7.40:1), and the dark theme's lighter blue clears 6.96:1.
+ * The brand pair comes from the logo gradient: indigo #2745cf to violet #8b5cf6. The indigo is the
+ * accent; it clears WCAG AA on every light surface (5.98:1 at worst, white on it 7.40:1), and the
+ * dark theme's lighter tint clears 6.96:1. The violet end shows on the logo and the hero.
  *
  * The theme's light neutrals are warm (a cream paper); Readmore uses plain greys instead, with no
  * hue, so the brand blue only shows on the accents. Every text tone keeps at least the theme's
@@ -31,6 +31,9 @@
     --ff-color-accent-contrast: #fff;
     --ff-color-accent-soft: rgb(39 69 207 / 9%);
     --ff-color-accent-glow: rgb(39 69 207 / 16%);
+
+    /* Display font for headings, shared with the UnSass and Magnesium docs. */
+    --ff-font-display: 'Montserrat Variable', var(--vp-font-family-base);
 
     /* The theme ships the two hero washes off; the brand wants them on. */
     --ff-hero-glow-opacity: 1;
