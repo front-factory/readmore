@@ -1,6 +1,12 @@
 import {
-    afterEach, beforeEach, describe, expect, it, vi
+    afterEach,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi
 } from 'vitest';
+
 import { ReadMore } from '../readmore';
 
 /**
@@ -11,13 +17,15 @@ import { ReadMore } from '../readmore';
 const observed = new Set<Element>();
 const resizeObservers: unknown[] = [];
 const unobserve = vi.fn((el: Element) => observed.delete(el));
+
 let triggerResize: () => void = () => {};
 
 vi.stubGlobal('ResizeObserver', class {
     constructor(cb: ResizeObserverCallback) {
         resizeObservers.push(this);
+
         triggerResize = () => cb(
-            Array.from(observed, (target) => ({
+            Array.from(observed, target => ({
                 target
             }) as ResizeObserverEntry),
             this as unknown as ResizeObserver
@@ -56,7 +64,7 @@ function makeEl(overflowing = false): HTMLElement {
 
 afterEach(() => {
     // Instances share static state (live registry): don't leak them across tests.
-    document.body.querySelectorAll<HTMLElement>('*').forEach((el) => ReadMore.getInstance(el)?.destroy());
+    document.body.querySelectorAll<HTMLElement>('*').forEach(el => ReadMore.getInstance(el)?.destroy());
     document.body.innerHTML = '';
     vi.useRealTimers();
     vi.restoreAllMocks();
@@ -73,11 +81,11 @@ describe('ReadMore - constructor', () => {
         const el = makeEl();
 
         expect(() => new ReadMore(el, {
-            lines: 0 
+            lines: 0
         })).toThrow(RangeError);
 
         expect(() => new ReadMore(el, {
-            lines: -5 
+            lines: -5
         })).toThrow(RangeError);
     });
 
@@ -85,11 +93,11 @@ describe('ReadMore - constructor', () => {
         const el = makeEl();
 
         expect(() => new ReadMore(el, {
-            height: 0 
+            height: 0
         })).toThrow(RangeError);
 
         expect(() => new ReadMore(el, {
-            height: -10 
+            height: -10
         })).toThrow(RangeError);
     });
 
@@ -156,6 +164,7 @@ describe('ReadMore - constructor', () => {
         it('uses the returned value for lines and keeps the function in options', () => {
             const el = makeEl();
             const fn = vi.fn(() => 2);
+
             const rm = new ReadMore(el, {
                 lines: fn
             });
@@ -182,11 +191,12 @@ describe('ReadMore - constructor', () => {
 
             a.dataset.n = '1';
             b.dataset.n = '4';
+
             ReadMore.init([
                 a,
                 b
             ], {
-                lines: (el) => Number(el.dataset.n)
+                lines: el => Number(el.dataset.n)
             });
 
             expect(a.style.getPropertyValue('--readmore-lines')).toBe('1');
@@ -227,7 +237,9 @@ describe('ReadMore - constructor', () => {
 
         it('re-evaluates on refresh() and updates the custom property', () => {
             const el = makeEl();
+
             let value = 2;
+
             const rm = new ReadMore(el, {
                 lines: () => value
             });
@@ -237,7 +249,9 @@ describe('ReadMore - constructor', () => {
             expect(el.style.getPropertyValue('--readmore-lines')).toBe('5');
 
             const heightEl = makeEl();
+
             let h = 100;
+
             const rmHeight = new ReadMore(heightEl, {
                 height: () => h
             });
@@ -254,7 +268,8 @@ describe('ReadMore - constructor', () => {
             const calls: boolean[] = [];
             const events: boolean[] = [];
 
-            el.addEventListener('readmore:beforetoggle', (e) => events.push((e as CustomEvent).detail.expanded));
+            el.addEventListener('readmore:beforetoggle', e => events.push((e as CustomEvent).detail.expanded));
+
             const rm = new ReadMore(el, {
                 onBeforeToggle: (expanded, instance) => {
                     calls.push(expanded);
@@ -264,6 +279,7 @@ describe('ReadMore - constructor', () => {
 
             rm.toggle();
             rm.toggle();
+
             expect(calls).toEqual([
                 true,
                 false
@@ -283,6 +299,7 @@ describe('ReadMore - constructor', () => {
 
             el.addEventListener('readmore:beforetoggle', before);
             el.addEventListener('readmore:toggle', toggled);
+
             const rm = new ReadMore(el, {
                 onBeforeToggle: () => false,
                 onToggle
@@ -302,11 +319,12 @@ describe('ReadMore - constructor', () => {
             const el = makeEl(true);
             const onToggle = vi.fn();
             const toggled = vi.fn();
+
             const rm = new ReadMore(el, {
                 onToggle
             });
 
-            el.addEventListener('readmore:beforetoggle', (e) => e.preventDefault());
+            el.addEventListener('readmore:beforetoggle', e => e.preventDefault());
             el.addEventListener('readmore:toggle', toggled);
             rm.toggle();
             expect(rm.expanded).toBe(false);
@@ -332,6 +350,7 @@ describe('ReadMore - constructor', () => {
             const el = makeEl(true);
             const onBeforeToggle = vi.fn();
             const before = vi.fn();
+
             const rm = new ReadMore(el, {
                 onBeforeToggle
             });
@@ -393,6 +412,7 @@ describe('ReadMore - constructor', () => {
         const over = new ReadMore(makeEl(true), {
             threshold: 149
         });
+
         const atLimit = new ReadMore(makeEl(true), {
             threshold: 150
         });
@@ -454,6 +474,7 @@ describe('ReadMore - constructor', () => {
 
     it('falls back to defaults for options explicitly set to undefined', () => {
         const el = makeEl(true);
+
         const rm = new ReadMore(el, {
             lines: undefined,
             moreText: undefined,
@@ -470,11 +491,13 @@ describe('ReadMore - constructor', () => {
     it('accepts valid lines and height values', () => {
         const a = makeEl();
         const b = makeEl();
+
         const rmA = new ReadMore(a, {
-            lines: 1 
+            lines: 1
         });
+
         const rmB = new ReadMore(b, {
-            height: 1 
+            height: 1
         });
 
         expect(rmA.options.lines).toBe(1);
@@ -529,6 +552,7 @@ describe('ReadMore - constructor', () => {
 
     it('merges custom options over defaults', () => {
         const el = makeEl();
+
         const rm = new ReadMore(el, {
             lines: 5,
             moreText: 'Plus',
@@ -558,7 +582,7 @@ describe('ReadMore - lines mode', () => {
         const el = makeEl();
 
         new ReadMore(el, {
-            lines: 4 
+            lines: 4
         });
 
         expect(el.style.getPropertyValue('--readmore-lines')).toBe('4');
@@ -580,7 +604,7 @@ describe('ReadMore - height mode', () => {
         const el = makeEl();
 
         new ReadMore(el, {
-            height: 120 
+            height: 120
         });
 
         expect(el.style.getPropertyValue('--readmore-height')).toBe('120px');
@@ -592,7 +616,7 @@ describe('ReadMore - height mode', () => {
         const el = makeEl();
 
         new ReadMore(el, {
-            height: 80 
+            height: 80
         });
 
         expect(el.style.getPropertyValue('--readmore-lines')).toBe('');
@@ -621,8 +645,9 @@ describe('ReadMore - toggle()', () => {
 
     it('toggles the height clamp class only in height mode', () => {
         const el = makeEl(true);
+
         const rm = new ReadMore(el, {
-            height: 100 
+            height: 100
         });
 
         expect(el.classList.contains('readmore-clamp--height')).toBe(true);
@@ -634,10 +659,12 @@ describe('ReadMore - toggle()', () => {
 
     it('updates the button text on toggle', () => {
         const el = makeEl(true);
+
         const rm = new ReadMore(el, {
             moreText: 'More',
-            lessText: 'Less' 
+            lessText: 'Less'
         });
+
         const btn = el.nextElementSibling as HTMLButtonElement;
 
         expect(btn).toBeInstanceOf(HTMLButtonElement);
@@ -664,8 +691,9 @@ describe('ReadMore - toggle()', () => {
     it('calls onToggle callback with the expanded state', () => {
         const onToggle = vi.fn();
         const el = makeEl(true);
+
         const rm = new ReadMore(el, {
-            onToggle 
+            onToggle
         });
 
         rm.toggle();
@@ -680,19 +708,22 @@ describe('ReadMore - toggle()', () => {
     it('dispatches a bubbling readmore:toggle event after onToggle', () => {
         const calls: string[] = [];
         const el = makeEl(true);
+
         const rm = new ReadMore(el, {
             onToggle: () => calls.push('callback')
         });
+
         const events: Event[] = [];
+
         // `DocumentEventMap['readmore:toggle']` and the inferred `e` on the element
         // listener only type-check thanks to the global event map augmentation.
         const listener = (e: DocumentEventMap['readmore:toggle']): void => {
             events.push(e);
-            calls.push(`event:${ e.detail.expanded }`);
+            calls.push(`event:${e.detail.expanded}`);
         };
 
         document.addEventListener('readmore:toggle', listener);
-        el.addEventListener('readmore:toggle', (e) => e.detail.instance);
+        el.addEventListener('readmore:toggle', e => e.detail.instance);
         rm.toggle();
         rm.toggle();
         document.removeEventListener('readmore:toggle', listener);
@@ -712,6 +743,7 @@ describe('ReadMore - toggle()', () => {
         const error = new Error('boom');
         const listener = vi.fn();
         const el = makeEl(true);
+
         const rm = new ReadMore(el, {
             onToggle: () => {
                 throw error;
@@ -751,6 +783,7 @@ describe('ReadMore - toggle()', () => {
         const onToggle = vi.fn();
         const listener = vi.fn();
         const el = makeEl(true);
+
         const rm = new ReadMore(el, {
             onToggle
         });
@@ -783,8 +816,9 @@ describe('ReadMore - toggle()', () => {
 describe('ReadMore - destroy()', () => {
     it('removes classes and CSS variables', () => {
         const el = makeEl(true);
+
         const rm = new ReadMore(el, {
-            height: 100 
+            height: 100
         });
 
         rm.toggle();
@@ -818,6 +852,7 @@ describe('ReadMore - destroy()', () => {
     it('toggle() does nothing once destroyed', () => {
         const onToggle = vi.fn();
         const el = makeEl(true);
+
         const rm = new ReadMore(el, {
             onToggle
         });
@@ -863,6 +898,7 @@ describe('ReadMore - transient state classes', () => {
 
     it('merges custom opening/closing class names', () => {
         const el = makeEl();
+
         const rm = new ReadMore(el, {
             openingClass: 'opening',
             closingClass: 'closing'
@@ -938,9 +974,11 @@ describe('ReadMore - transient state classes', () => {
         vi.useFakeTimers();
         mockTransition('0.35s', '0s');
         const el = makeEl(true);
+
         const rm = new ReadMore(el, {
             height: 60
         });
+
         const btn = el.nextElementSibling as HTMLButtonElement;
 
         rm.toggle(); // expand
@@ -992,9 +1030,10 @@ describe('ReadMore - transient state classes', () => {
     it('uses custom class names when provided', () => {
         vi.useFakeTimers();
         const el = makeEl(true);
+
         const rm = new ReadMore(el, {
             openingClass: 'opening',
-            closingClass: 'closing' 
+            closingClass: 'closing'
         });
 
         rm.toggle();
@@ -1037,11 +1076,12 @@ describe('ReadMore.init - static', () => {
     it('accepts an array of HTMLElements', () => {
         const a = makeEl();
         const b = makeEl();
+
         const result = ReadMore.init([
             a,
             b
         ], {
-            lines: 2 
+            lines: 2
         });
 
         expect(result).toHaveLength(2);
@@ -1112,11 +1152,13 @@ describe('ReadMore.init - static', () => {
         const b = makeEl();
 
         a.classList.add('rm');
+
         const existing = new ReadMore(a, {
             lines: 5
         });
 
         b.classList.add('rm');
+
         const result = ReadMore.init('.rm', {
             lines: 2
         });
@@ -1153,7 +1195,7 @@ describe('ReadMore - button mounting based on overflow', () => {
         const el = makeEl(true);
 
         new ReadMore(el, {
-            buttonClass: 'custom-btn' 
+            buttonClass: 'custom-btn'
         });
 
         const btn = el.nextElementSibling as HTMLButtonElement;
@@ -1185,22 +1227,24 @@ describe('ReadMore - button mounting based on overflow', () => {
         ]) {
             const taken = document.createElement('div');
 
-            taken.id = `readmore-${ n + offset }`;
+            taken.id = `readmore-${n + offset}`;
             document.body.appendChild(taken);
         }
 
         const second = makeEl(true);
 
         new ReadMore(second);
-        expect(second.id).toBe(`readmore-${ n + 3 }`);
+        expect(second.id).toBe(`readmore-${n + 3}`);
     });
 
     it('sets aria-label from moreLabel / lessLabel', () => {
         const el = makeEl(true);
+
         const rm = new ReadMore(el, {
             moreLabel: 'Read more about A',
             lessLabel: 'Read less about A'
         });
+
         const btn = el.nextElementSibling as HTMLButtonElement;
 
         expect(btn.getAttribute('aria-label')).toBe('Read more about A');
@@ -1211,9 +1255,11 @@ describe('ReadMore - button mounting based on overflow', () => {
 
     it('drops aria-label in a state without a label', () => {
         const el = makeEl(true);
+
         const rm = new ReadMore(el, {
             moreLabel: 'Read more about A'
         });
+
         const btn = el.nextElementSibling as HTMLButtonElement;
 
         rm.toggle();
@@ -1364,6 +1410,7 @@ describe('ReadMore - button mounting based on overflow', () => {
         const container = document.createElement('div');
 
         document.body.appendChild(container);
+
         new ReadMore(el, {
             buttonContainer: container
         });
@@ -1415,7 +1462,7 @@ describe('ReadMore - button mounting based on overflow', () => {
             Object.defineProperty(el, 'scrollHeight', {
                 configurable: true,
                 get: () => {
-                    log.push(`read:${ name }`);
+                    log.push(`read:${name}`);
 
                     return 200;
                 }
@@ -1424,7 +1471,7 @@ describe('ReadMore - button mounting based on overflow', () => {
             const insert = el.insertAdjacentElement.bind(el);
 
             el.insertAdjacentElement = (where, node) => {
-                log.push(`write:${ name }`);
+                log.push(`write:${name}`);
 
                 return insert(where, node);
             };
@@ -1433,6 +1480,7 @@ describe('ReadMore - button mounting based on overflow', () => {
         spy(a, 'a');
         spy(b, 'b');
         triggerResize();
+
         expect(log).toEqual([
             'read:a',
             'read:b',
@@ -1445,6 +1493,7 @@ describe('ReadMore - button mounting based on overflow', () => {
 describe('ReadMore.init - batched measuring', () => {
     it('measures every new element before mounting any button', () => {
         const log: string[] = [];
+
         const els = [
             makeEl(),
             makeEl()
@@ -1454,7 +1503,7 @@ describe('ReadMore.init - batched measuring', () => {
             Object.defineProperty(el, 'scrollHeight', {
                 configurable: true,
                 get: () => {
-                    log.push(`read:${ i }`);
+                    log.push(`read:${i}`);
 
                     return 200;
                 }
@@ -1463,13 +1512,14 @@ describe('ReadMore.init - batched measuring', () => {
             const insert = el.insertAdjacentElement.bind(el);
 
             el.insertAdjacentElement = (where, node) => {
-                log.push(`write:${ i }`);
+                log.push(`write:${i}`);
 
                 return insert(where, node);
             };
         });
 
         ReadMore.init(els);
+
         expect(log).toEqual([
             'read:0',
             'read:1',
@@ -1520,6 +1570,7 @@ describe('ReadMore - elements from another window', () => {
 
     it('init() accepts a single element from an iframe', () => {
         const el = frameEl();
+
         const [
             rm
         ] = ReadMore.init(el);
@@ -1548,13 +1599,15 @@ describe('ReadMore - shadow DOM', () => {
         const probe = new ReadMore(makeEl(true));
         const next = Number(probe.el.id.replace('readmore-', '')) + 1;
         const host = document.createElement('div');
+
         const root = host.attachShadow({
             mode: 'open'
         });
+
         const taken = document.createElement('span');
         const el = document.createElement('div');
 
-        taken.id = `readmore-${ next }`;
+        taken.id = `readmore-${next}`;
         root.append(taken, el);
         document.body.appendChild(host);
         setOverflow(el, true);
@@ -1592,9 +1645,10 @@ describe('ReadMore - focus on button removal', () => {
 
         const el = makeEl(true);
         const link = document.createElement('a');
-        const rect = (bottom: number) => (() => ({
+
+        const rect = (bottom: number) => () => ({
             bottom
-        }) as DOMRect);
+        }) as DOMRect;
 
         link.href = '#';
         el.appendChild(link);
@@ -1635,6 +1689,7 @@ describe('ReadMore - focus on button removal', () => {
         const el = document.createElement('div');
 
         document.body.appendChild(host);
+
         host.attachShadow({
             mode: 'open'
         }).appendChild(el);
@@ -1729,6 +1784,7 @@ describe('ReadMore - buttonContainer', () => {
     it('removes the button from the container on destroy()', () => {
         const el = makeEl(true);
         const container = makeContainer();
+
         const rm = new ReadMore(el, {
             buttonContainer: container
         });
@@ -1740,6 +1796,7 @@ describe('ReadMore - buttonContainer', () => {
     it('toggles from the button in the container', () => {
         const el = makeEl(true);
         const container = makeContainer();
+
         const rm = new ReadMore(el, {
             buttonContainer: container
         });
@@ -1803,6 +1860,7 @@ describe('ReadMore - buttonContainer', () => {
 describe('ReadMore - web fonts', () => {
     function stubFonts(): () => void {
         let resolve!: () => void;
+
         const ready = new Promise<void>((r) => {
             resolve = r;
         });
@@ -1818,7 +1876,9 @@ describe('ReadMore - web fonts', () => {
     }
 
     afterEach(() => {
-        delete (document as { fonts?: unknown }).fonts;
+        delete (document as {
+            fonts?: unknown;
+        }).fonts;
     });
 
     it('re-measures once the fonts are ready', async () => {
@@ -1858,11 +1918,14 @@ describe('ReadMore - web fonts', () => {
 
 describe('ReadMore - web fonts, same tick', () => {
     afterEach(() => {
-        delete (document as { fonts?: unknown }).fonts;
+        delete (document as {
+            fonts?: unknown;
+        }).fonts;
     });
 
     it('shares one measurement between instances created in the same tick', async () => {
         let resolve!: () => void;
+
         const ready = new Promise<void>((r) => {
             resolve = r;
         });
@@ -1893,6 +1956,7 @@ describe('ReadMore - web fonts, same tick', () => {
 
 describe('ReadMore - web fonts, loadingdone', () => {
     const created: ReadMore[] = [];
+
     let fonts: EventTarget;
 
     function track(rm: ReadMore): ReadMore {
@@ -1913,8 +1977,11 @@ describe('ReadMore - web fonts, loadingdone', () => {
     });
 
     afterEach(() => {
-        created.splice(0).forEach((rm) => rm.destroy());
-        delete (document as { fonts?: unknown }).fonts;
+        created.splice(0).forEach(rm => rm.destroy());
+
+        delete (document as {
+            fonts?: unknown;
+        }).fonts;
     });
 
     it('resyncs a live instance when a late font finishes loading', () => {
@@ -1997,7 +2064,9 @@ describe('ReadMore - web fonts, loadingdone', () => {
     });
 
     it('does not throw when document.fonts is missing', () => {
-        delete (document as { fonts?: unknown }).fonts;
+        delete (document as {
+            fonts?: unknown;
+        }).fonts;
 
         const rm = new ReadMore(makeEl(true));
 
@@ -2020,6 +2089,7 @@ describe('ReadMore - running CSS transitions', () => {
 
     function stubRunning(el: HTMLElement, finished: Promise<unknown>): void {
         vi.stubGlobal('CSSTransition', FakeTransition);
+
         el.getAnimations = (() => [
             Object.assign(new FakeTransition(), {
                 finished
@@ -2028,13 +2098,16 @@ describe('ReadMore - running CSS transitions', () => {
     }
 
     afterEach(() => {
-        delete (globalThis as { CSSTransition?: unknown }).CSSTransition;
+        delete (globalThis as {
+            CSSTransition?: unknown;
+        }).CSSTransition;
     });
 
     it('waits for running transitions before cleaning up', async () => {
         vi.useFakeTimers();
 
         let finish!: () => void;
+
         const el = makeEl(true);
         const rm = new ReadMore(el);
 
@@ -2059,6 +2132,7 @@ describe('ReadMore - running CSS transitions', () => {
         vi.useFakeTimers();
 
         let finish!: () => void;
+
         const el = makeEl(true);
         const rm = new ReadMore(el);
 
@@ -2082,9 +2156,9 @@ describe('ReadMore - running CSS transitions', () => {
 describe('ReadMore - without a browser (SSR)', () => {
     /** Hides the given globals for the duration of `fn`, restoring them even on failure. */
     async function withoutGlobals(names: Array<'HTMLElement' | 'document'>, fn: () => unknown): Promise<void> {
-        const originals = names.map((name) => globalThis[name]);
+        const originals = names.map(name => globalThis[name]);
 
-        names.forEach((name) => vi.stubGlobal(name, undefined));
+        names.forEach(name => vi.stubGlobal(name, undefined));
 
         try {
             await fn();
@@ -2133,6 +2207,7 @@ describe('ReadMore - without a browser (SSR)', () => {
 describe('ReadMore - --readmore-full-height', () => {
     it('is set on expand in height mode, measured from scrollHeight', () => {
         const el = makeEl(true);
+
         const rm = new ReadMore(el, {
             height: 50
         });
@@ -2145,6 +2220,7 @@ describe('ReadMore - --readmore-full-height', () => {
 
     it('follows the content height when the expanded element is resized', () => {
         const el = makeEl(true);
+
         const rm = new ReadMore(el, {
             height: 50
         });
@@ -2178,6 +2254,7 @@ describe('ReadMore - --readmore-full-height', () => {
 
     it('is removed by destroy()', () => {
         const el = makeEl(true);
+
         const rm = new ReadMore(el, {
             height: 50
         });
@@ -2193,6 +2270,7 @@ describe('ReadMore - scrollOnCollapse', () => {
         const scrollIntoView = vi.fn();
 
         el.scrollIntoView = scrollIntoView;
+
         el.getBoundingClientRect = () => ({
             top
         }) as DOMRect;
@@ -2213,15 +2291,18 @@ describe('ReadMore - scrollOnCollapse', () => {
 
     it('scrolls into view on collapse when the top is above the viewport', () => {
         const el = makeEl(true);
+
         const rm = new ReadMore(el, {
             scrollOnCollapse: true
         });
+
         const scrollIntoView = mockScroll(el, -100);
 
         rm.toggle();
         expect(scrollIntoView).not.toHaveBeenCalled();
 
         rm.toggle();
+
         expect(scrollIntoView).toHaveBeenCalledWith({
             block: 'nearest'
         });
@@ -2229,9 +2310,11 @@ describe('ReadMore - scrollOnCollapse', () => {
 
     it('does not scroll when the top is already visible', () => {
         const el = makeEl(true);
+
         const rm = new ReadMore(el, {
             scrollOnCollapse: true
         });
+
         const scrollIntoView = mockScroll(el, 10);
 
         rm.toggle();
@@ -2241,6 +2324,7 @@ describe('ReadMore - scrollOnCollapse', () => {
 
     it('does not throw when scrollIntoView is missing', () => {
         const el = makeEl(true);
+
         const rm = new ReadMore(el, {
             scrollOnCollapse: true
         });

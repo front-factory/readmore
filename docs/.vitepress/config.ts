@@ -84,12 +84,12 @@ export default defineConfig({
                 JSON.stringify({
                     '@context': 'https://schema.org',
                     '@type': 'SoftwareSourceCode',
-                    name: 'Readmore',
+                    'name': 'Readmore',
                     description,
-                    url: hostname,
-                    codeRepository: 'https://github.com/front-factory/readmore',
-                    programmingLanguage: 'TypeScript',
-                    license: `https://spdx.org/licenses/${license}`
+                    'url': hostname,
+                    'codeRepository': 'https://github.com/front-factory/readmore',
+                    'programmingLanguage': 'TypeScript',
+                    'license': `https://spdx.org/licenses/${license}`
                 })
             ]);
         }

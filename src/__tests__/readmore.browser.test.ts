@@ -1,8 +1,12 @@
 /// <reference types="vite/client" />
 
 import {
-    afterEach, describe, expect, it
+    afterEach,
+    describe,
+    expect,
+    it
 } from 'vitest';
+
 import { ReadMore } from '../readmore';
 import '../readmore.css';
 import css from '../readmore.css?inline';
@@ -13,7 +17,7 @@ const LONG_TEXT = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. '.re
 const instances: ReadMore[] = [];
 
 function wait(ms: number): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 function makeEl(text = LONG_TEXT, className = ''): HTMLElement {
@@ -23,7 +27,7 @@ function makeEl(text = LONG_TEXT, className = ''): HTMLElement {
     el.textContent = text;
     el.style.width = '200px';
     el.style.margin = '0';
-    el.style.font = `16px/${ LINE_HEIGHT }px monospace`;
+    el.style.font = `16px/${LINE_HEIGHT}px monospace`;
     document.body.appendChild(el);
 
     return el;
@@ -38,9 +42,9 @@ function readMore(...args: ConstructorParameters<typeof ReadMore>): ReadMore {
 }
 
 afterEach(() => {
-    instances.splice(0).forEach((instance) => instance.destroy());
+    instances.splice(0).forEach(instance => instance.destroy());
     document.body.innerHTML = '';
-    document.head.querySelectorAll('style[data-test]').forEach((style) => style.remove());
+    document.head.querySelectorAll('style[data-test]').forEach(style => style.remove());
 });
 
 function addStyle(css: string): void {
@@ -65,9 +69,11 @@ describe('ReadMore in a real browser', () => {
     });
 
     describe('focus inside the clamped text', () => {
-        function makeWithLinks(): { el: HTMLElement;
+        function makeWithLinks(): {
+            el: HTMLElement;
             visible: HTMLAnchorElement;
-            hidden: HTMLAnchorElement } {
+            hidden: HTMLAnchorElement;
+        } {
             const el = makeEl('');
             const visible = document.createElement('a');
             const hidden = document.createElement('a');
@@ -75,21 +81,23 @@ describe('ReadMore in a real browser', () => {
             visible.href = hidden.href = '#';
             visible.textContent = 'first';
             hidden.textContent = 'last';
-            el.append(visible, ` ${ LONG_TEXT } `, hidden);
+            el.append(visible, ` ${LONG_TEXT} `, hidden);
 
             return {
                 el,
                 visible,
-                hidden 
+                hidden
             };
         }
 
         // Height mode: WebKit places inline boxes hidden by -webkit-line-clamp inside the visible area.
         it('expands when a hidden element receives focus', () => {
             const { el, hidden } = makeWithLinks();
+
             const rm = readMore(el, {
                 height: 50
             });
+
             let events = 0;
 
             el.addEventListener('readmore:toggle', () => events++);
@@ -101,6 +109,7 @@ describe('ReadMore in a real browser', () => {
 
         it('stays collapsed when a visible element receives focus', () => {
             const { el, visible } = makeWithLinks();
+
             const rm = readMore(el, {
                 lines: 2
             });
@@ -113,6 +122,7 @@ describe('ReadMore in a real browser', () => {
         // Height mode, as above: WebKit reports line-clamped boxes inside the visible area.
         it('moves focus to the button when a collapse by code hides the focused element', async () => {
             const { el, hidden } = makeWithLinks();
+
             const rm = readMore(el, {
                 height: 50
             });
@@ -127,6 +137,7 @@ describe('ReadMore in a real browser', () => {
 
         it('keeps focus on a visible element when collapsing by code', async () => {
             const { el, visible } = makeWithLinks();
+
             const rm = readMore(el, {
                 lines: 2
             });
@@ -141,6 +152,7 @@ describe('ReadMore in a real browser', () => {
 
         it('no longer expands after destroy()', () => {
             const { el, hidden } = makeWithLinks();
+
             const rm = readMore(el, {
                 height: 50
             });
@@ -176,6 +188,7 @@ describe('ReadMore in a real browser', () => {
 
     it('fades the bottom in height mode with readmore-fade, only while collapsed', () => {
         const el = makeEl(LONG_TEXT, 'readmore-fade');
+
         const rm = readMore(el, {
             height: 60
         });
@@ -236,6 +249,7 @@ describe('ReadMore in a real browser', () => {
 
     it('expands to the full height and collapses back', () => {
         const el = makeEl();
+
         const rm = readMore(el, {
             lines: 2
         });
@@ -261,7 +275,7 @@ describe('ReadMore in a real browser', () => {
         style.textContent = css;
         doc.head.appendChild(style);
         el.textContent = LONG_TEXT;
-        el.style.cssText = `width: 200px; margin: 0; font: 16px/${ LINE_HEIGHT }px monospace`;
+        el.style.cssText = `width: 200px; margin: 0; font: 16px/${LINE_HEIGHT}px monospace`;
         doc.body.appendChild(el);
 
         readMore(el, {
@@ -298,9 +312,11 @@ describe('ReadMore in a real browser', () => {
         `);
 
         const el = makeEl(LONG_TEXT, 'animated');
+
         const rm = readMore(el, {
             height: 60
         });
+
         const btn = el.nextElementSibling as HTMLButtonElement;
 
         rm.toggle();
@@ -334,6 +350,7 @@ describe('ReadMore in a real browser', () => {
 
         rm.toggle();
         expect(el.classList.contains('is-opening')).toBe(true);
+
         await expect.poll(() => el.classList.contains('is-opening'), {
             timeout: 1000
         }).toBe(false);
@@ -341,13 +358,15 @@ describe('ReadMore in a real browser', () => {
 
     it('sets --readmore-full-height to the full content height on expand', () => {
         const el = makeEl();
+
         const rm = readMore(el, {
             height: 50
         });
+
         const full = el.scrollHeight;
 
         rm.toggle();
-        expect(el.style.getPropertyValue('--readmore-full-height')).toBe(`${ full }px`);
+        expect(el.style.getPropertyValue('--readmore-full-height')).toBe(`${full}px`);
         expect(full).toBeGreaterThan(50);
     });
 
@@ -358,9 +377,11 @@ describe('ReadMore in a real browser', () => {
         `);
 
         const el = makeEl(LONG_TEXT, 'animated');
+
         const rm = readMore(el, {
             height: 60
         });
+
         const full = el.scrollHeight;
 
         rm.toggle();
@@ -370,6 +391,7 @@ describe('ReadMore in a real browser', () => {
 
     it('scrolls the element back into view on collapse with scrollOnCollapse', () => {
         const el = makeEl();
+
         const rm = readMore(el, {
             lines: 2,
             scrollOnCollapse: true
@@ -394,13 +416,14 @@ describe('ReadMore in a real browser', () => {
 
         document.body.style.margin = '0';
         el.style.width = 'auto';
-        el.textContent = `${ word } ${ word }`;
-        filler.style.height = `${ window.innerHeight - 30 }px`;
+        el.textContent = `${word} ${word}`;
+        filler.style.height = `${window.innerHeight - 30}px`;
         document.body.appendChild(filler);
 
         const rm = readMore(el, {
             lines: 1
         });
+
         const states: boolean[] = [];
 
         for (let i = 0; i < 10; i++) {
@@ -417,9 +440,10 @@ describe('ReadMore in a real browser', () => {
     it('mounts the button when an image loads and makes the content overflow', async () => {
         const el = makeEl('short');
         const img = document.createElement('img');
-        const loaded = new Promise((resolve) => img.addEventListener('load', resolve));
+        const loaded = new Promise(resolve => img.addEventListener('load', resolve));
 
         el.appendChild(img);
+
         readMore(el, {
             height: 50
         });
@@ -441,6 +465,7 @@ describe('ReadMore in a real browser', () => {
         const tolerant = makeEl('a\nb\nc', '');
 
         strict.style.whiteSpace = tolerant.style.whiteSpace = 'pre';
+
         readMore(strict, {
             height: 50
         });
@@ -461,12 +486,13 @@ describe('ReadMore in a real browser', () => {
 
         one.dataset.lines = '1';
         three.dataset.lines = '3';
+
         ReadMore.init([
             one,
             three
         ], {
-            lines: (el) => Number(el.dataset.lines)
-        }).forEach((instance) => instances.push(instance));
+            lines: el => Number(el.dataset.lines)
+        }).forEach(instance => instances.push(instance));
 
         expect(one.clientHeight).toBe(LINE_HEIGHT);
         expect(three.clientHeight).toBe(3 * LINE_HEIGHT);
@@ -479,7 +505,7 @@ describe('ReadMore in a real browser', () => {
             lines: 2
         });
 
-        el.addEventListener('readmore:beforetoggle', (e) => e.preventDefault());
+        el.addEventListener('readmore:beforetoggle', e => e.preventDefault());
         (el.nextElementSibling as HTMLButtonElement).click();
 
         expect(el.clientHeight).toBe(2 * LINE_HEIGHT);
@@ -488,6 +514,7 @@ describe('ReadMore in a real browser', () => {
 
     it('does not scroll on collapse without scrollOnCollapse', () => {
         const el = makeEl();
+
         const rm = readMore(el, {
             lines: 2
         });

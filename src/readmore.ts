@@ -165,6 +165,7 @@ const CLAMP_CLASS = 'readmore-clamp';
 const CLAMP_HEIGHT_CLASS = 'readmore-clamp--height';
 
 const instances = new WeakMap<HTMLElement, ReadMore>();
+
 let idCounter = 0;
 
 /** What a resync reads from the layout, before any instance writes to the DOM. */
@@ -190,7 +191,7 @@ const DEFAULTS: ResolvedOptions = {
  * milliseconds. Computed times are always serialized in seconds.
  */
 function toMs(list: string): number[] {
-    return list.split(',').map((v) => parseFloat(v) * 1000 || 0);
+    return list.split(',').map(v => parseFloat(v) * 1000 || 0);
 }
 
 /**
@@ -295,10 +296,11 @@ export class ReadMore {
         }
 
         this.el = element;
+
         // Options explicitly set to `undefined` (or an empty state class) must not override the defaults.
         this.options = {
             ...DEFAULTS,
-            ...Object.fromEntries(Object.entries(options).filter((entry) => entry[1] !== undefined
+            ...Object.fromEntries(Object.entries(options).filter(entry => entry[1] !== undefined
                 && !(entry[1] === '' && entry[0].endsWith('Class'))))
         };
 
@@ -365,19 +367,21 @@ export class ReadMore {
             return [];
         }
 
-        const nodes =
-            typeof target === 'string'
+        const nodes
+            = typeof target === 'string'
                 ? (root ?? document).querySelectorAll<HTMLElement>(target)
-                : isHTMLElement(target) ? [
-                    target
-                ] : target;
+                : isHTMLElement(target)
+                    ? [
+                        target
+                    ]
+                    : target;
 
         const batch: ReadMore[] = [];
 
         ReadMore.#batch = batch;
 
         try {
-            return Array.from(nodes).map((n) => instances.get(n) ?? new ReadMore(n, options));
+            return Array.from(nodes).map(n => instances.get(n) ?? new ReadMore(n, options));
         } finally {
             ReadMore.#batch = null;
             ReadMore.#syncAll(batch);
@@ -437,7 +441,7 @@ export class ReadMore {
 
         // Measured while still clamped: scrollHeight is then the full content height.
         if (expanded && this.options.height != null) {
-            this.el.style.setProperty('--readmore-full-height', `${ this.el.scrollHeight }px`);
+            this.el.style.setProperty('--readmore-full-height', `${this.el.scrollHeight}px`);
         }
 
         this.#expanded = expanded;
@@ -518,7 +522,7 @@ export class ReadMore {
 
     #applySizes(): void {
         if (this.options.height != null) {
-            this.el.style.setProperty('--readmore-height', `${ this.#height }px`);
+            this.el.style.setProperty('--readmore-height', `${this.#height}px`);
         } else {
             this.el.style.setProperty('--readmore-lines', String(this.#lines));
         }
@@ -554,6 +558,7 @@ export class ReadMore {
         }
 
         this.#unmountButton();
+
         this.el.classList.remove(
             CLAMP_CLASS,
             CLAMP_HEIGHT_CLASS,
@@ -575,7 +580,7 @@ export class ReadMore {
     // Measures every resized element before touching the DOM, so mounting a
     // button does not force a new layout for each following element.
     static #onResize(entries: ResizeObserverEntry[]): void {
-        ReadMore.#syncAll(entries.map((entry) => instances.get(entry.target as HTMLElement)));
+        ReadMore.#syncAll(entries.map(entry => instances.get(entry.target as HTMLElement)));
     }
 
     static #onFontsLoaded = (): void => {
@@ -646,7 +651,7 @@ export class ReadMore {
 
         void document.fonts.ready.then(() => {
             ReadMore.#fontQueue = null;
-            ReadMore.#syncAll(queue.filter((instance) => !instance.#destroyed));
+            ReadMore.#syncAll(queue.filter(instance => !instance.#destroyed));
         });
     }
 
@@ -693,7 +698,7 @@ export class ReadMore {
 
         // The expanded text reflows when the element is resized: keep the animation target in step.
         if (this.#expanded && this.options.height != null) {
-            this.el.style.setProperty('--readmore-full-height', `${ scrollHeight }px`);
+            this.el.style.setProperty('--readmore-full-height', `${scrollHeight}px`);
         }
 
         // While a toggle transition runs, the element's size is not final: measuring
@@ -722,6 +727,7 @@ export class ReadMore {
             // Some engines (WebKit) start the transition later than the timer assumes:
             // wait for it to end, or the size is measured mid-way and the button remounted.
             const running = this.el.getAnimations?.().filter(a => a instanceof CSSTransition) ?? [];
+
             const done = () => {
                 // Superseded by another toggle, or destroyed meanwhile.
                 if (this.#transientTimer !== timer) {
@@ -770,6 +776,7 @@ export class ReadMore {
         const style = getComputedStyle(this.el);
         const durations = toMs(style.transitionDuration);
         const delays = toMs(style.transitionDelay);
+
         let max = 0;
 
         // Shorter lists repeat to match the longer one, as CSS does.
@@ -785,6 +792,7 @@ export class ReadMore {
             // aria-controls resolves the id in the element's own tree: the document, or a shadow root.
             const root = this.el.getRootNode();
             const scope = 'getElementById' in root ? root as Document | ShadowRoot : this.el.ownerDocument;
+
             let id: string;
 
             // Skip ids already used in the page (server-rendered markup, another copy of the plugin…).
@@ -846,6 +854,7 @@ export class ReadMore {
 
             if (!el.hasAttribute('tabindex')) {
                 el.tabIndex = -1;
+
                 el.addEventListener('blur', () => el.removeAttribute('tabindex'), {
                     once: true
                 });

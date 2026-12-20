@@ -1,18 +1,24 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import {
+    onBeforeUnmount,
+    onMounted,
+    ref
+} from 'vue';
+
 import { ReadMore, type ReadMoreOptions } from '../../../../src/readmore';
 import { sample } from '../sample';
 
 const props = defineProps<{
     /** Options handed to `ReadMore`, read once on mount. */
-    options?: ReadMoreOptions
+    options?: ReadMoreOptions;
     /** Adds the `readmore-fade` class (height mode). */
-    fade?: boolean
+    fade?: boolean;
     /** Adds the transition used on the animation page. */
-    animate?: boolean
+    animate?: boolean;
 }>();
 
 const el = ref<HTMLElement | null>(null);
+
 let instance: ReadMore | undefined;
 
 onMounted(() => {
@@ -23,13 +29,13 @@ onBeforeUnmount(() => instance?.destroy());
 </script>
 
 <template>
-  <div class="rm-demo">
-    <p
-      ref="el"
-      class="rm-demo-text"
-      :class="{ 'readmore-fade': fade, 'rm-demo-animated': animate }"
-    >
-      <slot>{{ sample }}</slot>
-    </p>
-  </div>
+    <div class="rm-demo">
+        <p
+            ref="el"
+            class="rm-demo-text"
+            :class="{ 'readmore-fade': fade, 'rm-demo-animated': animate }"
+        >
+            <slot>{{ sample }}</slot>
+        </p>
+    </div>
 </template>
