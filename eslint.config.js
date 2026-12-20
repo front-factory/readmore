@@ -2,30 +2,22 @@
 //                                            ESLINT                                             //
 // ============================================================================================= //
 
-import { defineConfig } from 'eslint/config';
-import frontFactoryConfig from '@front-factory/eslint-config';
-import ts from 'typescript-eslint';
+import {
+    defineConfig,
+    globalIgnores
+} from 'eslint/config';
+
+import frontFactory from '@front-factory/eslint-config';
 
 export default defineConfig([
+    globalIgnores([
+        '.claude/**',
+        'docs/.vitepress/cache/**',
+        'docs/.vitepress/dist/**'
+    ]),
     {
-        ignores: [
-            '.claude/**',
-            'dist/**',
-            'docs/.vitepress/cache/**',
-            'docs/.vitepress/dist/**',
-            'node_modules/**'
+        extends: [
+            frontFactory()
         ]
-    },
-    ...ts.configs.recommended,
-    ...frontFactoryConfig,
-    {
-        // The shared config re-enables core rules that typescript-eslint turns off for TS files
-        files: [
-            '**/*.ts'
-        ],
-        rules: {
-            'no-undef': 'off',
-            'no-unused-vars': 'off'
-        }
     }
 ]);
